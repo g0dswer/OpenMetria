@@ -35,6 +35,7 @@ test('clinical assignment, private patient response and PDF report stay local', 
     }
     await p.getByLabel('Recado opcional ao profissional').fill('Recado de teste')
     await p.getByRole('button', { name: 'Finalizar', exact: true }).click()
+    await expect(p.getByText('Período do gráfico')).toHaveCount(0)
     await p.getByRole('button', { name: 'Compartilhar resposta concluída' }).click()
     const returned = await p.getByLabel('Link', { exact: true }).inputValue()
     await c.getByLabel('Fechar').click()

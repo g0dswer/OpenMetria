@@ -52,6 +52,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
   const [groupName, setGroupName] = useState('')
   const [anonymous, setAnonymous] = useState(true)
   const [groupId, setGroupId] = useState('')
+  const [omitScales, omit] = useState<string[]>([])
   const [compareA, setCompareA] = useState('')
   const [compareB, setCompareB] = useState('')
   const [message, setMessage] = useState('')
@@ -90,6 +91,28 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
     ),
   )
   const strong = entries.filter((e) => e.kind === 'rpd' && e.isStrongThought)
+  const recentStrong = strong.filter(
+    (e) => Date.parse(e.timestamp) >= Date.now() - 7 * 86400000,
+  ).length
+  const priorStrong = data.entries.filter(
+    (e) =>
+      e.patientId === selected &&
+      e.kind === 'rpd' &&
+      e.isStrongThought &&
+      Date.parse(e.timestamp) >= Date.now() - 14 * 86400000 &&
+      Date.parse(e.timestamp) < Date.now() - 7 * 86400000,
+  ).length
+  if (recentStrong > priorStrong)
+    risks.push(
+      t(
+        'Pensamentos fortes · semana anterior e últimos 7 dias',
+        'Strong thoughts · previous and most recent 7 days',
+      ) +
+        ' · ' +
+        priorStrong +
+        ' → ' +
+        recentStrong,
+    )
   const regressions = scored
     .filter(
       (r, i) =>
@@ -113,8 +136,22 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
             p.assignment.respondentType === r.assignment.respondentType &&
             p.participant === r.participant,
         )
+      if (
+        prior &&
+        r.assignment.instrument.id === 'phq9' &&
+        Number(r.answers[8]) > Number(prior.answers[8])
+      )
+        risks.push('PHQ-9 · Item 9 · ' + prior.answers[8] + ' → ' + r.answers[8])
       return prior && r.result.rank > prior.result.rank
-        ? [r.assignment.instrument.name + ' · ' + date(r.submittedAt)]
+        ? [
+            r.assignment.instrument.name +
+              ' · ' +
+              date(r.submittedAt) +
+              ' · ' +
+              prior.result.severity +
+              ' → ' +
+              r.result.severity,
+          ]
         : []
     })
   const emotionCounts = Object.entries(
@@ -249,17 +286,19 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       if (!person) return
       lines.push(person.name, '')
       if (include.scores)
-        scored.forEach((r) =>
-          lines.push(
-            date(r.submittedAt) +
-              ' ' +
-              r.assignment.instrument.name +
-              ' ' +
-              r.result.total +
-              ' · ' +
-              r.result.severity,
-          ),
-        )
+        scored
+          .filter((r) => !omitScales.includes(r.assignment.instrument.id))
+          .forEach((r) =>
+            lines.push(
+              date(r.submittedAt) +
+                ' ' +
+                r.assignment.instrument.name +
+                ' ' +
+                r.result.total +
+                ' · ' +
+                r.result.severity,
+            ),
+          )
       if (include.scores)
         completed
           .filter((r) => !quantitative(r.assignment.instrument))
@@ -281,6 +320,8 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
               date(e.timestamp) + ' ' + (e.situation || '') + ' ' + (e.automaticThoughts || ''),
             ),
           )
+      if (include.goals)
+        gasHistory.forEach((g) => lines.push(g.date + ' · GAS T-score ' + g.t.toFixed(2)))
       if (include.goals)
         goals.forEach((g) =>
           lines.push(
@@ -306,14 +347,16 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
     if (!isGroup) {
       const series: { label: string; values: number[] }[] = []
       if (include.scores)
-        instrumentCharts.forEach(({ instrument: i }) =>
-          series.push({
-            label: i.name,
-            values: scored
-              .filter((r) => r.assignment.instrument.id === i.id)
-              .map((r) => r.result.total),
-          }),
-        )
+        instrumentCharts
+          .filter(({ instrument }) => !omitScales.includes(instrument.id))
+          .forEach(({ instrument: i }) =>
+            series.push({
+              label: i.name,
+              values: scored
+                .filter((r) => r.assignment.instrument.id === i.id)
+                .map((r) => r.result.total),
+            }),
+          )
       if (include.mood)
         series.push({
           label: t('Humor', 'Mood'),
@@ -928,6 +971,21 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                       }
                     </label>
                   ))}
+                  {include.scores &&
+                    instrumentCharts.map(({ instrument: i }) => (
+                      <label key={i.id} className="clinical-check">
+                        <input
+                          type="checkbox"
+                          checked={!omitScales.includes(i.id)}
+                          onChange={() =>
+                            omit((o) =>
+                              o.includes(i.id) ? o.filter((id) => id !== i.id) : [...o, i.id],
+                            )
+                          }
+                        />
+                        {i.name}
+                      </label>
+                    ))}
                   <button onClick={() => report()}>{t('Exportar PDF', 'Export PDF')}</button>
                 </div>
               </>

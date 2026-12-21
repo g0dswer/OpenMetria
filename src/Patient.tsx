@@ -276,7 +276,18 @@ export default function Patient({ data, update, share, profile, receive, lang }:
     blob = new Blob(
       [
         lines
-          .map((l) => l.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
+          .map((l) =>
+            l
+              .map(
+                (v) =>
+                  '"' +
+                  String(v)
+                    .replace(/^([=+@-]|\s)/, "'$1")
+                    .replaceAll('"', '""') +
+                  '"',
+              )
+              .join(','),
+          )
           .join('\n'),
       ],
       { type: 'text/csv;charset=utf-8' },

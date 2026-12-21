@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { BinaryBitmap, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from '@zxing/library'
+import { createRequire } from 'node:module'
+const { BinaryBitmap, HybridBinarizer, QRCodeReader, RGBLuminanceSource } = createRequire(
+  import.meta.url,
+)('@zxing/library')
 import sharp from 'sharp'
 test('custom questionnaire QR is readable and draft survives reload offline', async ({
   browser,
