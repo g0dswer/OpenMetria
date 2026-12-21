@@ -1,0 +1,296 @@
+{
+  "id": "mspss",
+  "name": "MSPSS",
+  "version": 1,
+  "lang": "en-US",
+  "items": [
+    {
+      "text": "There is a special person who is around when I am in need.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "There is a special person with whom I can share joys and sorrows.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "My family really tries to help me.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "I get the emotional help & support I need from my family.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "I have a special person who is a real source of comfort to me.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "My friends really try to help me.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "I can count on my friends when things go wrong.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "I can talk about my problems with my family.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "I have friends with whom I can share my joys and sorrows.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "There is a special person in my life who cares about my feelings.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "My family is willing to help me make decisions.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "I can talk about my problems with my friends.",
+      "type": "choice",
+      "options": [
+        "Very strongly disagree",
+        "Strongly disagree",
+        "Mildly disagree",
+        "Neutral",
+        "Mildly agree",
+        "Strongly agree",
+        "Very strongly agree"
+      ],
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "reference": "Zimet GD, Dahlem NW, Zimet SG, Farley GK. J Pers Assess. 1988;52:30–41. doi:10.1207/s15327752jpa5201_2",
+  "license": "Free to use with credit to authors. https://gzimet.wixsite.com/mspss/about-us",
+  "instructions": "Indicate how you feel about each statement.",
+  "aggregation": "mean",
+  "subscales": {
+    "Significant Other": [
+      0,
+      1,
+      4,
+      9
+    ],
+    "Family": [
+      2,
+      3,
+      7,
+      10
+    ],
+    "Friends": [
+      5,
+      6,
+      8,
+      11
+    ]
+  }
+}

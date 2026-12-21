@@ -1,0 +1,19 @@
+{
+  "id": "emotion-impact-log",
+  "name": "Impacto das emoções na vida diária",
+  "version": 1,
+  "lang": "pt-BR",
+  "license": "MIT, registro original do projeto",
+  "instructions": "Registro pessoal livre. Instrumento não validado; sem pontos de corte clínicos.",
+  "items": [
+    {
+      "text": "Impacto percebido hoje",
+      "type": "slider",
+      "max": 100
+    },
+    {
+      "text": "Áreas afetadas e observações",
+      "type": "text"
+    }
+  ]
+}

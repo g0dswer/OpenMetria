@@ -1,0 +1,23 @@
+{
+  "id": "panic-log",
+  "name": "Registro de episódios de pânico",
+  "version": 1,
+  "lang": "pt-BR",
+  "items": [
+    {
+      "text": "Intensidade percebida do episódio",
+      "type": "slider",
+      "max": 10
+    },
+    {
+      "text": "Situação e sensações",
+      "type": "text"
+    },
+    {
+      "text": "O que ajudou",
+      "type": "text"
+    }
+  ],
+  "license": "MIT, registro original do projeto",
+  "instructions": "Registro pessoal livre. Instrumento não validado; sem pontos de corte clínicos."
+}

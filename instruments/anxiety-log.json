@@ -1,0 +1,19 @@
+{
+  "id": "anxiety-log",
+  "name": "Registro de ansiedade",
+  "version": 1,
+  "lang": "pt-BR",
+  "items": [
+    {
+      "text": "Intensidade da ansiedade agora",
+      "type": "slider",
+      "max": 100
+    },
+    {
+      "text": "Contexto e observações",
+      "type": "text"
+    }
+  ],
+  "license": "MIT, registro original do projeto",
+  "instructions": "Registro pessoal livre. Instrumento não validado; sem pontos de corte clínicos."
+}

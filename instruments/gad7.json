@@ -1,0 +1,99 @@
+{
+  "id": "gad7",
+  "name": "GAD-7",
+  "version": 1,
+  "lang": "en-US",
+  "items": [
+    {
+      "text": "Feeling nervous, anxious, or on edge.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Not being able to stop or control worrying.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Worrying too much about different things.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Trouble relaxing.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Being so restless that it’s hard to sit still.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Becoming easily annoyed or irritable.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Feeling afraid as if something awful might happen.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    }
+  ],
+  "reference": "Spitzer RL et al. Arch Intern Med. 2006;166:1092–1097. doi:10.1001/archinte.166.10.1092",
+  "license": "No permission required to reproduce, translate, display or distribute (Pfizer, 1999). https://uhs.fsu.edu/sites/g/files/upcbnu1651/files/docs/PHQ-9%20and%20GAD-7%20Form_a.pdf",
+  "instructions": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
+  "cutoffs": [
+    {
+      "min": 0,
+      "label": "Mínima"
+    },
+    {
+      "min": 5,
+      "label": "Leve"
+    },
+    {
+      "min": 10,
+      "label": "Moderada"
+    },
+    {
+      "min": 15,
+      "label": "Grave"
+    }
+  ]
+}

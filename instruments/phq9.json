@@ -1,0 +1,130 @@
+{
+  "id": "phq9",
+  "name": "PHQ-9",
+  "version": 1,
+  "lang": "en-US",
+  "items": [
+    {
+      "text": "Little interest or pleasure in doing things.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Feeling down, depressed, or hopeless.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Trouble falling or staying asleep, or sleeping too much.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Feeling tired or having little energy.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Poor appetite or overeating.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Feeling bad about yourself – or that you are a failure or have let yourself or your family down.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Trouble concentrating on things, such as reading the newspaper or watching television.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Moving or speaking so slowly that other people could have noticed. Or the opposite – being so fidgety or restless that you have been moving around a lot more than usual.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    },
+    {
+      "text": "Thoughts that you would be better off dead, or of hurting yourself in some way.",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
+      ]
+    }
+  ],
+  "reference": "Kroenke K, Spitzer RL, Williams JBW. J Gen Intern Med. 2001;16:606–613. doi:10.1046/j.1525-1497.2001.016009606.x",
+  "license": "No permission required to reproduce, translate, display or distribute (Pfizer, 1999). https://uhs.fsu.edu/sites/g/files/upcbnu1651/files/docs/PHQ-9%20and%20GAD-7%20Form_a.pdf",
+  "instructions": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
+  "cutoffs": [
+    {
+      "min": 0,
+      "label": "Mínima"
+    },
+    {
+      "min": 5,
+      "label": "Leve"
+    },
+    {
+      "min": 10,
+      "label": "Moderada"
+    },
+    {
+      "min": 15,
+      "label": "Moderadamente grave"
+    },
+    {
+      "min": 20,
+      "label": "Grave"
+    }
+  ],
+  "riskItems": [
+    {
+      "index": 8,
+      "above": 0,
+      "label": "Item 9 positivo — requer avaliação profissional"
+    }
+  ]
+}

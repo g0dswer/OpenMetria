@@ -1,0 +1,14 @@
+.previous-local/
+node_modules/
+dist/
+.env*
+.DS_Store
+coverage/
+*.jks
+*.keystore
+*.enc
+*.apk
+.cache/
+__pycache__/
+.*cache/
+test-results/

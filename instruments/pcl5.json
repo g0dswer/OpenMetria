@@ -1,0 +1,271 @@
+{
+  "id": "pcl5",
+  "name": "PCL-5",
+  "version": 1,
+  "lang": "en-US",
+  "items": [
+    {
+      "text": "Repeated, disturbing, and unwanted memories of the stressful experience?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Repeated, disturbing dreams of the stressful experience?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Suddenly feeling or acting as if the stressful experience were actually happening again (as if you were actually back there reliving it)?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Feeling very upset when something reminded you of the stressful experience?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Having strong physical reactions when something reminded you of the stressful experience (for example, heart pounding, trouble breathing, sweating)?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Avoiding memories, thoughts, or feelings related to the stressful experience?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Avoiding external reminders of the stressful experience (for example, people, places, conversations, activities, objects, or situations)?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Trouble remembering important parts of the stressful experience?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Having strong negative beliefs about yourself, other people, or the world (for example, having thoughts such as: I am bad, there is something seriously wrong with me, no one can be trusted, the world is completely dangerous)?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Blaming yourself or someone else for the stressful experience or what happened after it?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Having strong negative feelings such as fear, horror, anger, guilt, or shame?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Loss of interest in activities that you used to enjoy?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Feeling distant or cut off from other people?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Trouble experiencing positive feelings (for example, being unable to feel happiness or have loving feelings for people close to you)?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Irritable behavior, angry outbursts, or acting aggressively?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Taking too many risks or doing things that could cause you harm?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Being “superalert” or watchful or on guard?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Feeling jumpy or easily startled?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Having difficulty concentrating?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    },
+    {
+      "text": "Trouble falling or staying asleep?",
+      "type": "choice",
+      "options": [
+        "Not at all",
+        "A little bit",
+        "Moderately",
+        "Quite a bit",
+        "Extremely"
+      ]
+    }
+  ],
+  "reference": "Weathers et al. (2013), PTSD Checklist for DSM-5, National Center for PTSD.",
+  "license": "Public domain, US Department of Veterans Affairs. https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp",
+  "instructions": "Consider your worst stressful event. Rate how much each problem bothered you in the past month.",
+  "subscales": {
+    "B": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "C": [
+      5,
+      6
+    ],
+    "D": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "E": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "cutoffs": [
+    {
+      "min": 0,
+      "label": "Below screening threshold"
+    },
+    {
+      "min": 31,
+      "label": "Screening threshold reached"
+    }
+  ]
+}

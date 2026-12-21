@@ -1,0 +1,17 @@
+# Catálogo e fontes
+
+Os idiomas estão identificados no JSON. PHQ-9 e GAD-7 usam o formulário original em inglês. PCL-5 usa o formulário padrão em inglês do National Center for PTSD. MSPSS usa o formulário original em inglês fornecido pelo autor. Os registros de ansiedade, pânico e impacto emocional são personalizados, sem validação psicométrica ou pontos de corte clínicos. Valores calculados não estabelecem diagnósticos.
+
+## Fontes e condições
+
+- [PHQ-9 e GAD-7, formulário](https://uhs.fsu.edu/sites/g/files/upcbnu1651/files/docs/PHQ-9%20and%20GAD-7%20Form_a.pdf) e [declaração da Pfizer](https://www.pfizer.com/news/press-release/press-release-detail/pfizer_to_offer_free_public_access_to_mental_health_assessment_tools_to_improve_diagnosis_and_patient_care). Reprodução e distribuição permitidas.
+- [PCL-5, VA](https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp) e [orientação de correção](https://www.ptsd.va.gov/professional/assessment/documents/using-PCL5.pdf). Domínio público. Limiar de rastreio 31, ajustável conforme população e finalidade. Agrupamentos B–E são somas de itens.
+- [MSPSS, site do autor](https://gzimet.wixsite.com/mspss/about-us). Uso livre com crédito a Zimet GD, Dahlem NW, Zimet SG, Farley GK. J Pers Assess. 1988;52:30–41. Total e subescalas são médias.
+- [AUDIT, OMS](https://www.who.int/Publications/I/Item/Who-Msd-Msb-01.6a) e [direitos de uso](https://auditscreen.org/about/faqs). Instrumento aprovado pela OMS, reproduzido com atribuição. Preservar itens e opções. O tamanho da dose padrão deve ser explicado segundo a localidade.
+- [DASS, FAQ UNSW, item 21](https://dass.psy.unsw.edu.au/DASSFAQ.htm): a universidade restringe administração em apps destinados ou abertos ao público. A escala foi removida do catálogo público. A autorização para grupos definidos com retorno exclusivo ao clínico não foi implementada neste aplicativo.
+- [ASRS-18, gestão de direitos](https://license.tov.med.nyu.edu/product/asrs-v11-18-question-symptom-checklist): requer autorização. O [rastreador de seis itens](https://license.tov.med.nyu.edu/product/asrs6Qscreener) tem condições diferentes e não substitui a versão de 18 itens.
+- DERS, BFI, AQ-10 e WHODAS exigem verificar condições de distribuição da versão e tradução específicas. LEC-5 requer tratamento próprio de respostas múltiplas. EMA-HAM-A não está disponível como escala validada.
+
+## Formato
+
+O arquivo schema.json define o formato JSON Schema. Índices são baseados em zero. Opções de escolha armazenam o índice selecionado; `values` permite pontuações distintas dos índices. `reverse` inverte pontuações em relação aos extremos. `subscales` associa nomes a índices de itens. `multiplier` se aplica ao total e às subescalas. `riskItems` compara a pontuação do item com `above` de forma estrita. Faixas `cutoffs` e `subscaleCutoffs` devem estar em ordem crescente. Não há pontuação imputada para respostas ausentes.

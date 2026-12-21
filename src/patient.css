@@ -1,0 +1,266 @@
+.patient-ui {
+  max-width: 980px;
+  margin: auto;
+  color: #203e3b;
+  display: grid;
+  gap: 20px;
+}
+.patient-ui button,
+.patient-ui input,
+.patient-ui select,
+.patient-ui textarea {
+  font: inherit;
+}
+.patient-ui button {
+  cursor: pointer;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #d6e4df;
+  border-radius: 12px;
+  padding: 10px 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.patient-ui button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.patient-ui button:hover:not(:disabled),
+.patient-ui button.active {
+  border-color: #25877b;
+  background: #e3f3ed;
+  color: #11665d;
+}
+.pt-tabs {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 5px;
+  background: #edf3ef;
+  border-radius: 17px;
+}
+.pt-tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+.pt-tabs button.active {
+  background: white;
+  box-shadow: 0 2px 8px #20483b12;
+}
+.pt-hero {
+  background: linear-gradient(125deg, #d9eee5, #edf4dc);
+  padding: 30px;
+  border-radius: 24px;
+}
+.pt-hero h1 {
+  font-size: clamp(26px, 4vw, 42px);
+  letter-spacing: -0.045em;
+  margin: 8px 0;
+}
+.pt-hero p,
+.pt-muted {
+  color: #526c64;
+}
+.pt-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #247366;
+}
+.pt-faces,
+.pt-chips,
+.pt-actions,
+.pt-heading,
+.pt-grid {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pt-faces button {
+  font-size: 30px;
+  border-radius: 50%;
+  height: 58px;
+  width: 58px;
+  padding: 0;
+  touch-action: pan-y;
+}
+.pt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.patient-ui .pt-tile {
+  justify-content: space-between;
+  text-align: left;
+  padding: 20px;
+  background: #fff;
+  min-height: 75px;
+}
+.pt-card {
+  background: #fff;
+  border: 1px solid #dce7e0;
+  padding: 24px;
+  border-radius: 20px;
+  display: grid;
+  gap: 16px;
+}
+.pt-card h2,
+.pt-card h3 {
+  margin: 0;
+}
+.pt-heading {
+  justify-content: space-between;
+}
+.pt-heading h2 {
+  font-size: 23px;
+}
+.pt-field {
+  display: grid;
+  gap: 8px;
+  font-weight: 500;
+}
+.patient-ui input:not([type='checkbox']):not([type='range']),
+.patient-ui textarea,
+.patient-ui select {
+  border: 1px solid #cbdcd4;
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+  color: #203e3b;
+  min-width: 0;
+}
+.patient-ui textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.patient-ui input[type='range'] {
+  accent-color: #25877b;
+  width: 100%;
+}
+.patient-ui .pt-primary {
+  background: #16776b;
+  border-color: #16776b;
+  color: #fff;
+}
+.pt-options {
+  display: grid;
+  gap: 8px;
+}
+.patient-ui .pt-row {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #e4ece7;
+  border-radius: 0;
+  padding: 12px 4px;
+}
+.pt-row small {
+  display: block;
+  color: #60736c;
+}
+.pt-badge {
+  display: inline-block;
+  margin: 3px;
+  background: #e6f2eb;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.pt-notice {
+  font-size: 12px;
+  color: #51665e;
+  line-height: 1.6;
+  padding: 12px;
+}
+.pt-notice a {
+  color: #136c60;
+}
+@media (max-width: 600px) {
+  .pt-grid {
+    grid-template-columns: 1fr;
+  }
+  .pt-card,
+  .pt-hero {
+    padding: 17px;
+  }
+  .pt-tabs button {
+    flex-direction: column;
+    font-size: 11px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .pt-tabs {
+    gap: 0;
+  }
+}
+.patient-ui,
+.pt-card,
+.pt-hero,
+.pt-tabs,
+.pt-actions,
+.pt-row,
+.pt-field {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.patient-ui .pt-row {
+  overflow-wrap: anywhere;
+  gap: 8px;
+}
+.pt-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pt-actions > * {
+  max-width: 100%;
+}
+.pt-card input[type='datetime-local'] {
+  width: 100%;
+  box-sizing: border-box;
+}
+.pt-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.pt-faces {
+  flex-wrap: wrap;
+}
+.pt-tabs button {
+  min-width: 0;
+}
+.pt-card button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .pt-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .pt-tabs button {
+    white-space: normal;
+    padding: 8px 2px;
+    overflow-wrap: anywhere;
+  }
+  .pt-actions select,
+  .pt-actions input:not([type='checkbox']) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .pt-row {
+    flex-wrap: wrap;
+  }
+  .pt-faces button {
+    width: 46px;
+    height: 46px;
+    font-size: 25px;
+  }
+  .pt-card {
+    padding: 14px;
+  }
+}
