@@ -11,7 +11,7 @@ self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(
 self.onfetch=e=>{
  const u=new URL(e.request.url)
  if(e.request.method==='GET'&&u.origin===location.origin&&u.href.startsWith(self.registration.scope)){
- e.respondWith(caches.open(name).then(async c=>await c.match(e.request.mode==='navigate'?'./index.html':e.request)||fetch(e.request)))
+ e.respondWith(caches.open(name).then(async c=>await c.match(e.request.mode==='navigate'?'./index.html':e.request,{ignoreVary:true})||fetch(e.request)))
  }}
 `,
 )
