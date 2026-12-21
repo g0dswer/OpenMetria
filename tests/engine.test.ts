@@ -62,6 +62,15 @@ describe('scoring', () => {
     expect(catalog.length).toBeGreaterThanOrEqual(3)
     for (const i of catalog) {
       expect(validate(i)).toBe(true)
+      if (i.items.some((it) => it.type === 'multi')) {
+        expect(
+          score(
+            i,
+            i.items.map((it) => it.options![0]),
+          ).total,
+        ).toBe(0)
+        continue
+      }
       const min = i.items.map((it) => (it.type === 'text' ? '' : 0))
       const max = i.items.map((it) =>
         it.type === 'text' ? '' : it.type === 'choice' ? it.options!.length - 1 : it.max!,
@@ -198,4 +207,15 @@ it('rejects malformed schema and mismatched option weights', () => {
       items: [{ text: 'A', type: 'slider', max: 5, values: [0, 1] }],
     }),
   ).toBe(false)
+})
+
+it('preserves multiple LEC endorsements without calculating a score', () => {
+  const i = catalog.find((x) => x.id === 'lec5')!
+  expect(i.items).toHaveLength(17)
+  const answers = i.items.map(() => 'Happened to me | Witnessed it')
+  expect(score(i, answers)).toMatchObject({ total: 0, rank: -1, risks: [], subscales: {} })
+  expect(() => score(i, [...answers.slice(1), 1])).toThrow()
+  expect(() => score(i, [...answers.slice(1), 'unknown'])).toThrow()
+  expect(() => score(i, [...answers.slice(1), 'Happened to me | Happened to me'])).toThrow()
+  expect(validate({ ...i, reverse: [0] })).toBe(false)
 })

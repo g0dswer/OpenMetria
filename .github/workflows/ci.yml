@@ -16,7 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm test -- --coverage
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
@@ -80,8 +80,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install Android API 35 with the runner SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ''platforms;android-35'' ''build-tools;35.0.0'''
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
@@ -134,7 +134,7 @@ jobs:
             cp android/app/build/outputs/apk/debug/app-debug.apk human-track-debug.apk
             apk=human-track-debug.apk
           fi
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --notes "Android APK. Debug builds are labeled when release signing is unavailable."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --verify-tag --title "$TAG" --notes "Android APK. Debug builds are labeled when release signing is unavailable."
           gh release upload "$TAG" "$apk" --clobber
       - name: Remove temporary keystore
         if: always()

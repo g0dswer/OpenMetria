@@ -60,7 +60,8 @@
             "enum": [
               "choice",
               "slider",
-              "text"
+              "text",
+              "multi"
             ]
           },
           "options": {
@@ -93,7 +94,10 @@
             "if": {
               "properties": {
                 "type": {
-                  "const": "choice"
+                  "enum": [
+                    "choice",
+                    "multi"
+                  ]
                 }
               }
             },

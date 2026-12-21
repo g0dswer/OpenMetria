@@ -3,7 +3,7 @@ import schema from '../instruments/schema.json'
 
 export type Item = {
   text: string
-  type: 'choice' | 'slider' | 'text'
+  type: 'choice' | 'slider' | 'text' | 'multi'
   options?: string[]
   max?: number
   values?: number[]
@@ -38,7 +38,8 @@ export function validate(x: unknown): boolean {
     ...Object.values(i.subscales ?? {}).flat(),
     ...(i.riskItems ?? []).map((r) => r.index),
   ]
-  if (indices.some((n) => n >= i.items.length || i.items[n].type === 'text')) return false
+  if (indices.some((n) => n >= i.items.length || ['text', 'multi'].includes(i.items[n].type)))
+    return false
   if (
     i.items.some(
       (it) => it.values && (it.type !== 'choice' || it.values.length !== it.options?.length),
@@ -67,6 +68,16 @@ export function score(i: Instrument, answers: (number | string)[]) {
     throw new Error('Instrumento ou respostas inválidos')
   const raw = i.items.map((it, n) => {
     const a = answers[n]
+    if (it.type === 'multi') {
+      if (typeof a !== 'string') throw new Error('Resposta inválida')
+      const selected = a.split(' | ')
+      if (
+        new Set(selected).size !== selected.length ||
+        selected.some((x) => !it.options!.includes(x))
+      )
+        throw new Error('Resposta inválida')
+      return 0
+    }
     if (it.type === 'text') {
       if (typeof a !== 'string') throw new Error('Resposta inválida')
       return 0
@@ -82,7 +93,7 @@ export function score(i: Instrument, answers: (number | string)[]) {
   const aggregate = (nums: number[]) =>
     (nums.reduce((a, b) => a + b, 0) / (i.aggregation === 'mean' ? Math.max(nums.length, 1) : 1)) *
     (i.multiplier ?? 1)
-  const total = aggregate(raw.filter((_, n) => i.items[n].type !== 'text'))
+  const total = aggregate(raw.filter((_, n) => !['text', 'multi'].includes(i.items[n].type)))
   const cuts = i.cutoffs ?? []
   let rank = -1,
     severity = 'Sem faixa definida'

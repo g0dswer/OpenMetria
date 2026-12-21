@@ -147,7 +147,7 @@ function App() {
     let canceled = false
     image('')
     if (link && link.length < 2950)
-      QRCode.toDataURL(link, { errorCorrectionLevel: 'L', width: 480 })
+      QRCode.toDataURL(link, { errorCorrectionLevel: 'L', scale: 6 })
         .then((s) => {
           if (!canceled) image(s)
         })

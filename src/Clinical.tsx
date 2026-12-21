@@ -21,6 +21,8 @@ import { distribution, gasTScore, type GasLevel } from './gas'
 import type { Props, Person, Goal, Assignment } from './types'
 import './clinical.css'
 
+const quantitative = (i: Instrument) =>
+  i.items.some((item) => item.type === 'choice' || item.type === 'slider')
 const uid = () => crypto.randomUUID()
 const now = () => new Date().toISOString()
 const date = (s: string) => new Date(s).toLocaleDateString()
@@ -66,7 +68,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
     (r) =>
       r.patientId === selected && !data.assignments.find((a) => a.id === r.assignmentId)?.groupId,
   )
-  const scored = patientResponses
+  const completed = patientResponses
     .flatMap((r) => {
       const a = data.assignments.find((a) => a.id === r.assignmentId)
       if (!a) return []
@@ -77,6 +79,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       }
     })
     .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+  const scored = completed.filter((r) => quantitative(r.assignment.instrument))
   const entries = data.entries.filter(
     (e) => e.patientId === selected && new Date(e.timestamp).getTime() >= cutoff,
   )
@@ -152,6 +155,9 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       createdAt: now(),
     }
     update({ patients: [...data.patients, p] })
+    setVisible(false)
+    setSendGoals(false)
+    setExtra([])
     setSelected(p.id)
     setName('')
     setDemand('')
@@ -172,7 +178,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       patientId: target,
       instrument: i,
       respondentType: respondent,
-      showChartToPatient: visible,
+      showChartToPatient: visible && quantitative(i),
       dueDate: due || undefined,
       recurring,
       ...(tab === 'groups' ? { groupId: target, anonymous: group?.anonymous } : {}),
@@ -254,6 +260,15 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
               r.result.severity,
           ),
         )
+      if (include.scores)
+        completed
+          .filter((r) => !quantitative(r.assignment.instrument))
+          .forEach((r) =>
+            lines.push(
+              date(r.submittedAt) + ' ' + r.assignment.instrument.name,
+              ...r.answers.map((v, i) => r.assignment.instrument.items[i].text + ' — ' + v),
+            ),
+          )
       if (include.mood)
         entries
           .filter((e) => e.kind === 'mood')
@@ -766,15 +781,16 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                       })),
                     ...(strongOnly
                       ? []
-                      : scored.map((r) => ({
+                      : completed.map((r) => ({
                           at: r.submittedAt,
                           id: r.id,
-                          label:
-                            r.assignment.instrument.name +
-                            ' · ' +
-                            r.result.total +
-                            ' · ' +
-                            r.result.severity,
+                          label: !quantitative(r.assignment.instrument)
+                            ? r.assignment.instrument.name
+                            : r.assignment.instrument.name +
+                              ' · ' +
+                              r.result.total +
+                              ' · ' +
+                              r.result.severity,
                           body: [
                             r.patientNote,
                             r.participant,
@@ -960,7 +976,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                 }}
               >
                 <option value="">—</option>
-                {all.map((i) => (
+                {all.filter(quantitative).map((i) => (
                   <option key={i.id} value={i.id}>
                     {i.name}
                   </option>

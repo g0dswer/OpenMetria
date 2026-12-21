@@ -1,0 +1,215 @@
+{
+  "id": "lec5",
+  "name": "LEC-5 Standard",
+  "version": 1,
+  "lang": "en-US",
+  "items": [
+    {
+      "text": "Natural disaster (for example, flood, hurricane, tornado, earthquake)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Fire or explosion",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Transportation accident (for example, car accident, boat accident, train wreck, plane crash)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Serious accident at work, home, or during recreational activity",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Exposure to toxic substance (for example, dangerous chemicals, radiation)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Physical assault (for example, being attacked, hit, slapped, kicked, beaten up)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Assault with a weapon (for example, being shot, stabbed, threatened with a knife, gun, bomb)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Sexual assault (rape, attempted rape, made to perform any type of sexual act through force or threat of harm)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Other unwanted or uncomfortable sexual experience",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Combat or exposure to a war-zone (in the military or as a civilian)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Captivity (for example, being kidnapped, abducted, held hostage, prisoner of war)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Life-threatening illness or injury",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Severe human suffering",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Sudden violent death (for example, homicide, suicide)",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Sudden accidental death",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Serious injury, harm, or death you caused to someone else",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    },
+    {
+      "text": "Any other very stressful event or experience",
+      "type": "multi",
+      "options": [
+        "Happened to me",
+        "Witnessed it",
+        "Learned about it",
+        "Part of my job",
+        "Not sure",
+        "Doesn’t apply"
+      ]
+    }
+  ],
+  "reference": "Weathers FW, Blake DD, Schnurr PP, Kaloupek DG, Marx BP, Keane TM (2013). The Life Events Checklist for DSM-5 (LEC-5) – Standard.",
+  "license": "Public domain, National Center for PTSD, US Department of Veterans Affairs. https://www.ptsd.va.gov/professional/assessment/te-measures/life_events_checklist.asp",
+  "instructions": "For each event select one or more applicable responses. Consider your entire life, including childhood and adulthood. No total score is calculated."
+}

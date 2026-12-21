@@ -15,3 +15,5 @@ Os idiomas estão identificados no JSON. PHQ-9 e GAD-7 usam o formulário origin
 ## Formato
 
 O arquivo schema.json define o formato JSON Schema. Índices são baseados em zero. Opções de escolha armazenam o índice selecionado; `values` permite pontuações distintas dos índices. `reverse` inverte pontuações em relação aos extremos. `subscales` associa nomes a índices de itens. `multiplier` se aplica ao total e às subescalas. `riskItems` compara a pontuação do item com `above` de forma estrita. Faixas `cutoffs` e `subscaleCutoffs` devem estar em ordem crescente. Não há pontuação imputada para respostas ausentes.
+
+O [LEC-5 padrão](https://www.ptsd.va.gov/professional/assessment/te-measures/life_events_checklist.asp) é de domínio público. Permite múltiplas respostas por evento. Não produz escore total ou composto. O valor técnico zero retornado pelo motor não representa um resultado clínico.

@@ -90,6 +90,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
   const en = lang === 'en-US',
     t = (pt: string, eng: string) => (en ? eng : pt)
   const [tab, setTab] = useState(0)
+  const [chartDays, setChartDays] = useState(0)
   const [kind, setKind] = useState<Entry['kind'] | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [mood, setMood] = useState(2)
@@ -305,7 +306,10 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       }),
       t('Recado', 'Note') + ': ' + r.patientNote,
     ]
-    if (a.showChartToPatient) {
+    if (
+      a.showChartToPatient &&
+      a.instrument.items.some((it) => it.type === 'choice' || it.type === 'slider')
+    ) {
       try {
         text.push(t('Escore', 'Score') + ': ' + score(a.instrument, r.answers).total)
       } catch {
@@ -333,11 +337,20 @@ export default function Patient({ data, update, share, profile, receive, lang }:
   ]
   const icons = [CalendarDays, Activity, ClipboardList, Target, UserRound]
   const visibleSeries = data.assignments
-    .filter((a) => a.showChartToPatient)
+    .filter(
+      (a) =>
+        a.showChartToPatient &&
+        a.instrument.items.some((it) => it.type === 'choice' || it.type === 'slider'),
+    )
     .map((a) => ({
       assignment: a,
       points: data.responses
-        .filter((r) => r.assignmentId === a.id && !r.isDraft)
+        .filter(
+          (r) =>
+            r.assignmentId === a.id &&
+            !r.isDraft &&
+            (!chartDays || Date.parse(r.submittedAt) >= Date.now() - chartDays * 86400000),
+        )
         .sort((x, y) => x.submittedAt.localeCompare(y.submittedAt))
         .flatMap((r) => {
           try {
@@ -622,7 +635,32 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                 {step + 1} / {current.instrument.items.length}
               </p>
               <h3>{current.instrument.items[step].text}</h3>
-              {current.instrument.items[step].type === 'choice' ? (
+              {current.instrument.items[step].type === 'multi' ? (
+                <div className="pt-options">
+                  {current.instrument.items[step].options?.map((o) => {
+                    const selected = String(answers[step] ?? '')
+                      .split(' | ')
+                      .filter(Boolean)
+                    const active = selected.includes(o)
+                    return (
+                      <button
+                        key={o}
+                        aria-pressed={active}
+                        className={active ? 'active' : ''}
+                        onClick={() =>
+                          changeAnswer(
+                            (active ? selected.filter((x) => x !== o) : [...selected, o]).join(
+                              ' | ',
+                            ),
+                          )
+                        }
+                      >
+                        {o}
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : current.instrument.items[step].type === 'choice' ? (
                 <div className="pt-options">
                   {current.instrument.items[step].options?.map((o, i) => (
                     <button
@@ -677,7 +715,10 @@ export default function Patient({ data, update, share, profile, receive, lang }:
             {step < current.instrument.items.length ? (
               <button
                 className="pt-primary"
-                disabled={answers[step] === undefined}
+                disabled={
+                  answers[step] === undefined ||
+                  (current.instrument.items[step].type === 'multi' && !answers[step])
+                }
                 onClick={() => setStep((s) => s + 1)}
               >
                 {t('Próximo', 'Next')}
@@ -765,7 +806,13 @@ export default function Patient({ data, update, share, profile, receive, lang }:
           <div className="pt-grid">
             {(['mood', 'rpd', 'dbt'] as const).map((k) => (
               <button className="pt-tile" key={k} onClick={() => start(k)}>
-                <Heart size={20} />
+                {k === 'mood' ? (
+                  <Heart size={20} />
+                ) : k === 'rpd' ? (
+                  <BookOpen size={20} />
+                ) : (
+                  <Activity size={20} />
+                )}
                 <strong>{titles[k]}</strong>
                 <ChevronRight size={16} />
               </button>
@@ -1036,7 +1083,10 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                     {t('Devolver', 'Return')}
                   </button>
                   <button onClick={() => responsePDF(a, r)}>PDF</button>
-                  {a.showChartToPatient && <span>{score(a.instrument, r.answers).total}</span>}
+                  {a.showChartToPatient &&
+                    a.instrument.items.some(
+                      (it) => it.type === 'choice' || it.type === 'slider',
+                    ) && <span>{score(a.instrument, r.answers).total}</span>}
                 </div>
               ) : null
             })}
@@ -1053,6 +1103,16 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               </button>
               <button onClick={() => setLastReturn(null)}>×</button>
             </div>
+          )}
+          {visibleSeries.length > 0 && (
+            <label>
+              {t('Período do gráfico', 'Chart period')}{' '}
+              <select value={chartDays} onChange={(e) => setChartDays(+e.target.value)}>
+                <option value={0}>{t('Desde o início', 'All time')}</option>
+                <option value={7}>7d</option>
+                <option value={30}>30d</option>
+              </select>
+            </label>
           )}
           {visibleSeries
             .filter((s) => s.points.length > 0)
