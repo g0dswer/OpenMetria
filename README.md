@@ -11,6 +11,14 @@ Aplicativo aberto de automonitoramento e mensuração, sem conta, cobrança, ser
 3. No dispositivo original, use **Importar retorno**. O identificador da atribuição liga o retorno ao paciente. Para diário ou escala avulsa, selecione a pessoa. O painel calcula os resultados e exporta PDF.
 4. No modo **Paciente**, registre humor, pensamentos ou impulsos. Filtre e compartilhe apenas o período desejado. Em **Metas**, escolha o nível acordado e devolva a atualização.
 
+### Relatório de evolução do paciente
+
+Em **Instrumentos → Exportar evolução em PDF**, escolha 7, 30 ou 90 dias ou informe datas inclusivas. Escolha dia ou semana e marque os questionários desejados. A lista mostra quantas respostas foram concluídas e os escores inicial e final. No celular, use o menu de compartilhamento disponível no sistema. No navegador, é possível baixar o PDF e anexá-lo manualmente.
+
+O gráfico usa a última resposta dentro de cada intervalo no horário local. A semana começa na segunda-feira. Um traço indica ausência de resposta. Os gráficos mostram até 14 intervalos por bloco e omitem blocos inteiros sem respostas. A variação usa o primeiro e o último ponto de todo o período. Um ponto isolado não produz variação.
+
+O relatório é gerado offline e contém títulos, datas e escores. Confira os títulos personalizados antes de compartilhar. Ele não inclui nome cadastrado, recados, textos livres, rascunhos, grupos, informantes ou instrumentos com gráfico oculto. Novos questionários iniciados por conta própria têm gráfico habilitado. As permissões anteriores são mantidas. **O PDF não tem senha.** O botão PDF ao lado de uma resposta individual gera outro documento, com os detalhes daquela resposta.
+
 As escalas têm idiomas próprios. Leia as instruções do instrumento. O app não diagnostica, não substitui avaliação clínica, não é dispositivo médico e não monitora emergências. Nenhum alerta é entregue automaticamente. No Brasil, [CVV 188 e SAMU 192](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao/suicidio-prevencao). Os telefones podem ser ajustados em Perfil.
 
 ## Dados e privacidade
@@ -34,7 +42,7 @@ npm run preview
 
 Para editar use `npm run dev`. Os testes E2E locais usam Chrome instalado com `npx playwright test`. No CI o navegador é Chromium. Para empacotar, faça o build web e execute `npx cap sync android` ou `npx cap sync ios`. Use Android Studio com JDK 21 e SDK 35, ou Xcode com CocoaPods no macOS. Para instalar sem loja no iPhone, abra o site no Safari e adicione à Tela de Início. O build para aparelho nativo depende da assinatura do proprietário.
 
-O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages na main, verifica o simulador iOS e anexa um APK a Releases em tags v*. Sem os quatro segredos de assinatura indicados no workflow, o artefato tem assinatura de depuração e é destinado a testes. Configure Pages com origem GitHub Actions em um fork e ajuste a URL pública nativa em `src/main.tsx`.
+O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages na main, verifica o simulador iOS e anexa um APK a Releases em tags v*. Sem os quatro segredos de assinatura indicados no workflow, o artefato tem assinatura de depuração e é destinado a testes. O fluxo verifica a assinatura com apksigner e publica o SHA-256 junto ao APK. Configure Pages com origem GitHub Actions em um fork e ajuste a URL pública nativa em `src/main.tsx`.
 
 ### Estrutura
 

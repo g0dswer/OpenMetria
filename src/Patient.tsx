@@ -1,3 +1,4 @@
+import { EvolutionExport } from './EvolutionExport'
 import { useState } from 'react'
 import {
   Activity,
@@ -27,6 +28,7 @@ import { catalog, score } from './engine'
 import { gasTScore } from './gas'
 import type { Props, Entry, Answer } from './types'
 import './patient.css'
+import { VirtualHistory } from './VirtualHistory'
 
 const emotions = [
   'Alegria',
@@ -106,7 +108,6 @@ export default function Patient({ data, update, share, profile, receive, lang }:
   const [period, setPeriod] = useState('all')
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(0)
   const [strongOnly, setStrongOnly] = useState(false)
   const [emotionFilter, setEmotionFilter] = useState('')
   const [intensityFilter, setIntensityFilter] = useState('0')
@@ -876,7 +877,6 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               value={period}
               onChange={(e) => {
                 setPeriod(e.target.value)
-                setPage(0)
               }}
             >
               {['7', '30', '90', 'all'].map((x) => (
@@ -889,7 +889,6 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               value={filter}
               onChange={(e) => {
                 setFilter(e.target.value)
-                setPage(0)
               }}
             >
               {['all', 'mood', 'rpd', 'dbt'].map((x) => (
@@ -912,14 +911,12 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value)
-                setPage(0)
               }}
             />
             <select
               value={emotionFilter}
               onChange={(e) => {
                 setEmotionFilter(e.target.value)
-                setPage(0)
               }}
             >
               <option value="">{t('Todas emoções', 'All emotions')}</option>
@@ -934,7 +931,6 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               value={intensityFilter}
               onChange={(e) => {
                 setIntensityFilter(e.target.value)
-                setPage(0)
               }}
             >
               {[0, 25, 50, 75, 100].map((n) => (
@@ -949,7 +945,6 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                 checked={strongOnly}
                 onChange={(e) => {
                   setStrongOnly(e.target.checked)
-                  setPage(0)
                 }}
               />{' '}
               {t('Pensamentos fortes', 'Strong thoughts')}
@@ -976,57 +971,67 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                 ),
             ).map(([n, c]) => (
               <span className="pt-badge" key={n}>
-                {n} {c}
+                {en ? (emotionsEn[emotions.indexOf(n)] ?? n) : n} {c}
               </span>
             ))}
           </p>
-          {filtered.slice(page * 25, (page + 1) * 25).map((e) => (
-            <div className="pt-row" key={e.id}>
-              <span>
-                {new Date(e.timestamp).toLocaleString(lang)} · {e.kind}{' '}
-                {e.isStrongThought ? '⚑' : ''}
-                <small>
-                  {[
-                    e.kind === 'mood' && e.moodScore !== undefined ? faces[e.moodScore] : '',
-                    e.situation,
-                    e.automaticThoughts,
-                    e.actions,
-                    e.alternativeThought,
-                    e.impulse,
-                    e.trigger,
-                    e.kind === 'dbt' ? e.skillsUsed?.join(', ') : '',
-                    e.outcome,
-                    e.note,
-                    ...e.emotions.map((x) => x.name + ' ' + x.intensity),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </small>
-              </span>
-              <button aria-label={t('Editar', 'Edit')} onClick={() => start(e.kind, e)}>
-                <Pencil size={16} />
-              </button>
-              <button
-                aria-label={t('Excluir', 'Delete')}
-                onClick={() => {
-                  if (confirm(t('Excluir registro?', 'Delete entry?')))
-                    update({ entries: data.entries.filter((x) => x.id !== e.id) })
-                }}
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
+          <VirtualHistory
+            items={filtered}
+            label={t('Histórico de registros', 'Entry history')}
+            resetKey={JSON.stringify([
+              period,
+              filter,
+              search,
+              emotionFilter,
+              intensityFilter,
+              strongOnly,
+            ])}
+            render={(e) => (
+              <div className="pt-row">
+                <span>
+                  {new Date(e.timestamp).toLocaleString(lang)} ·{' '}
+                  {
+                    {
+                      mood: t('Humor', 'Mood'),
+                      rpd: 'RPD',
+                      dbt: 'DBT',
+                    }[e.kind]
+                  }{' '}
+                  {e.isStrongThought ? '⚑' : ''}
+                  <small>
+                    {[
+                      e.kind === 'mood' && e.moodScore !== undefined ? faces[e.moodScore] : '',
+                      e.situation,
+                      e.automaticThoughts,
+                      e.actions,
+                      e.alternativeThought,
+                      e.impulse,
+                      e.trigger,
+                      e.kind === 'dbt' ? e.skillsUsed?.join(', ') : '',
+                      e.outcome,
+                      e.note,
+                      ...e.emotions.map((x) => x.name + ' ' + x.intensity),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </span>
+                <button aria-label={t('Editar', 'Edit')} onClick={() => start(e.kind, e)}>
+                  <Pencil size={16} />
+                </button>
+                <button
+                  aria-label={t('Excluir', 'Delete')}
+                  onClick={() => {
+                    if (confirm(t('Excluir registro?', 'Delete entry?')))
+                      update({ entries: data.entries.filter((x) => x.id !== e.id) })
+                  }}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            )}
+          />
           <div className="pt-actions">
-            <button disabled={!page} onClick={() => setPage((p) => p - 1)}>
-              ←
-            </button>
-            <button
-              disabled={(page + 1) * 25 >= filtered.length}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              →
-            </button>
             {(['pdf', 'csv', 'json'] as const).map((f) => (
               <button key={f} onClick={() => exportHistory(f)}>
                 <Share2 size={14} /> {f.toUpperCase()}
@@ -1042,6 +1047,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
             </h2>
             <button onClick={receive}>{t('Receber', 'Receive')}</button>
           </div>
+          <EvolutionExport data={data} lang={lang} />
           {data.assignments.map((a) => (
             <button className="pt-row" key={a.id} onClick={() => openForm(a)}>
               {a.instrument.name} ·{' '}
@@ -1064,7 +1070,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                   patientId: 'self',
                   instrument: i,
                   respondentType: 'patient' as const,
-                  showChartToPatient: false,
+                  showChartToPatient: true,
                   recurring: true,
                 }
                 update({ assignments: [a, ...data.assignments] })

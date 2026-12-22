@@ -121,21 +121,52 @@ jobs:
       - name: Build debug fallback
         if: steps.signing.outputs.signed != 'true'
         run: cd android && ./gradlew assembleDebug
-      - name: Attach APK to release
+      - name: Verify APK signature and calculate SHA-256
         env:
-          GH_TOKEN: ${{ github.token }}
           SIGNED: ${{ steps.signing.outputs.signed }}
-          TAG: ${{ github.ref_name }}
         run: |
           if [ "$SIGNED" = true ]; then
             cp android/app/build/outputs/apk/release/app-release.apk openmetria-release.apk
             apk=openmetria-release.apk
+            signing_note="Release signature using the configured distribution keystore."
           else
             cp android/app/build/outputs/apk/debug/app-debug.apk openmetria-debug.apk
             apk=openmetria-debug.apk
+            signing_note="Debug signature from the Android debug keystore. For testing only."
           fi
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --verify-tag --title "$TAG" --notes "Android APK. Debug builds are labeled when release signing is unavailable."
-          gh release upload "$TAG" "$apk" --clobber
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" verify --verbose --print-certs "$apk" > apk-signature.txt
+          if [ "$SIGNED" = true ] && grep -q 'CN=Android Debug' apk-signature.txt; then
+            echo "Distribution APK uses a debug certificate" >&2
+            exit 1
+          fi
+          sha256sum "$apk" > "$apk.sha256"
+          {
+            printf '<!-- android-apk-checksum -->\n'
+            printf '%s\n\n' "$signing_note"
+            printf 'SHA-256 of %s:\n\n' "$apk"
+            cat "$apk.sha256"
+          } > apk-release-notes.txt
+          echo "APK_FILE=$apk" >> "$GITHUB_ENV"
+      - name: Attach verified APK and checksum to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --json body --jq .body > existing-notes.txt 2>/dev/null; then
+            python3 - <<'PY'
+          from pathlib import Path
+          existing = Path("existing-notes.txt").read_text()
+          marker = "<!-- android-apk-checksum -->"
+          existing = existing.split(marker, 1)[0].rstrip()
+          notes = Path("apk-release-notes.txt").read_text()
+          Path("apk-release-notes.txt").write_text(existing + "\n\n" + notes)
+          PY
+            gh release edit "$TAG" --notes-file apk-release-notes.txt
+          else
+            gh release create "$TAG" --prerelease --verify-tag --title "$TAG" --notes-file apk-release-notes.txt
+          fi
+          gh release upload "$TAG" "$APK_FILE" "$APK_FILE.sha256" --clobber
       - name: Remove temporary keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"

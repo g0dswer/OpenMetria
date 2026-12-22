@@ -138,7 +138,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
         )
       if (
         prior &&
-        r.assignment.instrument.id === 'phq9' &&
+        ['phq9', 'phq9-br'].includes(r.assignment.instrument.id) &&
         Number(r.answers[8]) > Number(prior.answers[8])
       )
         risks.push('PHQ-9 · Item 9 · ' + prior.answers[8] + ' → ' + r.answers[8])

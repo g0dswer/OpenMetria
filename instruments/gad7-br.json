@@ -1,0 +1,99 @@
+{
+  "id": "gad7-br",
+  "name": "GAD-7 (Brasil)",
+  "version": 1,
+  "lang": "pt-BR",
+  "items": [
+    {
+      "text": "Sentir-se nervoso/a, ansioso/a ou muito tenso/a",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Não ser capaz de impedir ou de controlar as preocupações",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Preocupar-se muito com diversas coisas",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Dificuldade para relaxar",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Ficar tão agitado/a que se torna difícil permanecer sentado/a",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Ficar facilmente aborrecido/a ou irritado/a",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Sentir medo como se algo horrível fosse acontecer",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    }
+  ],
+  "reference": "Spitzer RL et al. Arch Intern Med. 2006;166:1092–1097. doi:10.1001/archinte.166.10.1092 Texto em português conforme anexo B do protocolo FUNESA.",
+  "license": "Formulário em português reproduzido no protocolo FUNESA, anexo B, p. 62. O formulário declara que não é necessária permissão para reproduzir, traduzir, exibir ou distribuir. https://funesa.se.gov.br/wp-content/uploads/2025/03/protocolo-clinico-terapeutico-digital-final.pdf",
+  "instructions": "Durante as últimas 2 semanas, com que frequência você foi incomodado/a pelos problemas abaixo?",
+  "cutoffs": [
+    {
+      "min": 0,
+      "label": "Mínima"
+    },
+    {
+      "min": 5,
+      "label": "Leve"
+    },
+    {
+      "min": 10,
+      "label": "Moderada"
+    },
+    {
+      "min": 15,
+      "label": "Grave"
+    }
+  ]
+}

@@ -70,7 +70,7 @@ test('RPD and mood can be saved offline', async ({ browser }) => {
     await page.getByRole('button', { name: 'Salvar registro' }).click()
     await page.getByRole('button', { name: 'Histórico', exact: true }).click()
     await expect(page.getByText('Pensamento de teste')).toBeVisible()
-    await expect(page.getByText(/· mood/)).toBeVisible()
+    await expect(page.getByText(/· Humor/)).toBeVisible()
   } finally {
     await context.close()
   }

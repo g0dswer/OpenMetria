@@ -1,10 +1,11 @@
 # Catálogo e fontes
 
-Os idiomas estão identificados no JSON. PHQ-9 e GAD-7 usam o formulário original em inglês. PCL-5 usa o formulário padrão em inglês do National Center for PTSD. MSPSS usa o formulário original em inglês fornecido pelo autor. Os registros de ansiedade, pânico e impacto emocional são personalizados, sem validação psicométrica ou pontos de corte clínicos. Valores calculados não estabelecem diagnósticos.
+Os idiomas estão identificados no JSON. PHQ-9 e GAD-7 estão disponíveis em inglês e em português brasileiro, com identificadores separados. PCL-5 usa o formulário padrão em inglês do National Center for PTSD. MSPSS usa o formulário original em inglês fornecido pelo autor. Os registros de ansiedade, pânico e impacto emocional são personalizados, sem validação psicométrica ou pontos de corte clínicos. Valores calculados não estabelecem diagnósticos.
 
 ## Fontes e condições
 
 - [PHQ-9 e GAD-7, formulário](https://uhs.fsu.edu/sites/g/files/upcbnu1651/files/docs/PHQ-9%20and%20GAD-7%20Form_a.pdf) e [declaração da Pfizer](https://www.pfizer.com/news/press-release/press-release-detail/pfizer_to_offer_free_public_access_to_mental_health_assessment_tools_to_improve_diagnosis_and_patient_care). Reprodução e distribuição permitidas.
+- [PHQ-9 e GAD-7 em português, protocolo FUNESA](https://funesa.se.gov.br/wp-content/uploads/2025/03/protocolo-clinico-terapeutico-digital-final.pdf), anexos A e B, páginas 61 e 62. Os formulários autorizam reprodução, tradução, exibição e distribuição. Os itens pontuados seguem os anexos. A pergunta adicional de dificuldade funcional do PHQ-9 não integra o escore e não é coletada neste formulário.
 - [PCL-5, VA](https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp) e [orientação de correção](https://www.ptsd.va.gov/professional/assessment/documents/using-PCL5.pdf). Domínio público. Limiar de rastreio 31, ajustável conforme população e finalidade. Agrupamentos B–E são somas de itens.
 - [MSPSS, site do autor](https://gzimet.wixsite.com/mspss/about-us). Uso livre com crédito a Zimet GD, Dahlem NW, Zimet SG, Farley GK. J Pers Assess. 1988;52:30–41. Total e subescalas são médias.
 - [AUDIT, OMS](https://www.who.int/Publications/I/Item/Who-Msd-Msb-01.6a) e [direitos de uso](https://auditscreen.org/about/faqs). Instrumento aprovado pela OMS, reproduzido com atribuição. Preservar itens e opções. O tamanho da dose padrão deve ser explicado segundo a localidade.

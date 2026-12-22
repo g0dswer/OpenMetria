@@ -1,0 +1,130 @@
+{
+  "id": "phq9-br",
+  "name": "PHQ-9 (Brasil)",
+  "version": 1,
+  "lang": "pt-BR",
+  "items": [
+    {
+      "text": "Pouco interesse ou pouco prazer em fazer as coisas",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Se sentir “para baixo”, deprimido/a ou sem perspectiva",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Dificuldade para pegar no sono ou permanecer dormindo, ou dormir mais do que de costume",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Se sentir cansado/a ou com pouca energia",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Falta de apetite ou comendo demais",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Se sentir mal consigo mesmo/a — ou achar que você é um fracasso ou que decepcionou sua família ou você mesmo/a",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Dificuldade para se concentrar nas coisas, como ler o jornal ou ver televisão",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Lentidão para se movimentar ou falar, a ponto das outras pessoas perceberem? Ou o oposto – estar tão agitado/a ou irrequieto/a que você fica andando de um lado para o outro muito mais do que de costume",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    },
+    {
+      "text": "Pensar em se ferir de alguma maneira ou que seria melhor estar morto/a",
+      "type": "choice",
+      "options": [
+        "Nenhuma vez",
+        "Vários dias",
+        "Mais da metade dos dias",
+        "Quase todos os dias"
+      ]
+    }
+  ],
+  "reference": "Kroenke K, Spitzer RL, Williams JBW. J Gen Intern Med. 2001;16:606–613. doi:10.1046/j.1525-1497.2001.016009606.x Versão brasileira estudada por Santos IS et al. Cad Saude Publica. 2013;29:1533–1543. doi:10.1590/0102-311X00144612.",
+  "license": "Formulário em português reproduzido no protocolo FUNESA, anexo A, p. 61. O formulário declara que não é necessária permissão para reproduzir, traduzir, exibir ou distribuir. https://funesa.se.gov.br/wp-content/uploads/2025/03/protocolo-clinico-terapeutico-digital-final.pdf",
+  "instructions": "Durante as últimas 2 semanas, com que frequência você foi incomodado/a por qualquer um dos problemas abaixo?",
+  "cutoffs": [
+    {
+      "min": 0,
+      "label": "Mínima"
+    },
+    {
+      "min": 5,
+      "label": "Leve"
+    },
+    {
+      "min": 10,
+      "label": "Moderada"
+    },
+    {
+      "min": 15,
+      "label": "Moderadamente grave"
+    },
+    {
+      "min": 20,
+      "label": "Grave"
+    }
+  ],
+  "riskItems": [
+    {
+      "index": 8,
+      "above": 0,
+      "label": "Item 9 positivo — requer avaliação profissional"
+    }
+  ]
+}
