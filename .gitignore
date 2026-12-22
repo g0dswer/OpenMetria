@@ -12,3 +12,4 @@ coverage/
 __pycache__/
 .*cache/
 test-results/
+*.p12

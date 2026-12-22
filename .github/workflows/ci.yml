@@ -140,10 +140,19 @@ jobs:
             echo "Distribution APK uses a debug certificate" >&2
             exit 1
           fi
+          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' apk-signature.txt)
+          if [ "$GITHUB_REPOSITORY" = "g0dswer/OpenMetria" ]; then
+            if [ "$SIGNED" != true ] || [ "$fingerprint" != "bc4d4493a7c89861a99dc16ee06c81f9b1efd2b0dfb5b529afbdf36f44aba95f" ]; then
+              echo "Unexpected OpenMetria signing certificate" >&2
+              exit 1
+            fi
+            signing_note="APK assinado com a chave permanente do OpenMetria. Se você usa uma versão debug, faça backup criptografado antes de desinstalar. Restaure o backup após a instalação."
+          fi
           sha256sum "$apk" > "$apk.sha256"
           {
             printf '<!-- android-apk-checksum -->\n'
             printf '%s\n\n' "$signing_note"
+            printf 'Certificate SHA-256: %s\n\n' "$fingerprint"
             printf 'SHA-256 of %s:\n\n' "$apk"
             cat "$apk.sha256"
           } > apk-release-notes.txt

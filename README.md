@@ -4,6 +4,12 @@
 
 Aplicativo aberto de automonitoramento e mensuração, sem conta, cobrança, servidor clínico ou telemetria. A instalação é opcional. O primeiro acesso à versão web baixa os arquivos estáticos. Depois que o cache é instalado, a aplicação funciona offline. O código é MIT. Cada instrumento mantém as próprias condições de uso.
 
+## Android
+
+Antes de substituir uma versão de teste com assinatura debug, salve um **backup criptografado fora do aplicativo** e guarde a senha. A troca de assinatura exige desinstalar o APK anterior e apaga o armazenamento local. Instale o APK de distribuição e restaure o backup. O PDF não substitui o backup. A PWA não precisa dessa migração.
+
+O certificado Android de distribuição tem SHA-256 `bc4d4493a7c89861a99dc16ee06c81f9b1efd2b0dfb5b529afbdf36f44aba95f`. O fluxo oficial confere o certificado antes de publicar.
+
 ## Experimente
 
 1. No modo **Profissional**, cadastre um pseudônimo em **Novo paciente**. Selecione a escala e gere um link ou QR. Gráficos ficam ocultos para o respondente por padrão.
@@ -42,7 +48,7 @@ npm run preview
 
 Para editar use `npm run dev`. Os testes E2E locais usam Chrome instalado com `npx playwright test`. No CI o navegador é Chromium. Para empacotar, faça o build web e execute `npx cap sync android` ou `npx cap sync ios`. Use Android Studio com JDK 21 e SDK 35, ou Xcode com CocoaPods no macOS. Para instalar sem loja no iPhone, abra o site no Safari e adicione à Tela de Início. O build para aparelho nativo depende da assinatura do proprietário.
 
-O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages na main, verifica o simulador iOS e anexa um APK a Releases em tags v*. Sem os quatro segredos de assinatura indicados no workflow, o artefato tem assinatura de depuração e é destinado a testes. O fluxo verifica a assinatura com apksigner e publica o SHA-256 junto ao APK. Configure Pages com origem GitHub Actions em um fork e ajuste a URL pública nativa em `src/main.tsx`.
+O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages na main, verifica o simulador iOS e anexa um APK a Releases em tags v*. Em forks sem os quatro segredos de assinatura indicados no workflow, o artefato tem assinatura de depuração e é destinado a testes. O fluxo verifica a assinatura com apksigner e publica o SHA-256 junto ao APK. Configure Pages com origem GitHub Actions em um fork e ajuste a URL pública nativa em `src/main.tsx`.
 
 ### Estrutura
 
