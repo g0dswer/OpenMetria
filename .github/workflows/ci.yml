@@ -128,11 +128,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if [ "$SIGNED" = true ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk human-track-release.apk
-            apk=human-track-release.apk
+            cp android/app/build/outputs/apk/release/app-release.apk openmetria-release.apk
+            apk=openmetria-release.apk
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk human-track-debug.apk
-            apk=human-track-debug.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk openmetria-debug.apk
+            apk=openmetria-debug.apk
           fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --verify-tag --title "$TAG" --notes "Android APK. Debug builds are labeled when release signing is unavailable."
           gh release upload "$TAG" "$apk" --clobber

@@ -1,6 +1,6 @@
-# Human Track
+# OpenMetria
 
-[Usar no navegador](https://g0dswer.github.io/human-track/) · [Versões Android](https://github.com/g0dswer/human-track/releases) · [Catálogo e fontes](CATALOG.md) · [English](#english)
+[Usar no navegador](https://g0dswer.github.io/OpenMetria/) · [Versões Android](https://github.com/g0dswer/OpenMetria/releases) · [Catálogo e fontes](CATALOG.md) · [English](#english)
 
 Aplicativo aberto de automonitoramento e mensuração, sem conta, cobrança, servidor clínico ou telemetria. A instalação é opcional. O primeiro acesso à versão web baixa os arquivos estáticos. Depois que o cache é instalado, a aplicação funciona offline. O código é MIT. Cada instrumento mantém as próprias condições de uso.
 
@@ -52,7 +52,7 @@ Veja [como contribuir](CONTRIBUTING.md). Esta é uma versão experimental. Cober
 
 ## English
 
-Human Track is a local-first measurement and mood tracking application. [Open the web app](https://g0dswer.github.io/human-track/) and select **Settings → Language → English**. No account, subscription or clinical server is required. Install the PWA from your browser for offline use. Instrument languages and permissions are listed in the [catalog](CATALOG.md).
+OpenMetria is a local-first measurement and mood tracking application. [Open the web app](https://g0dswer.github.io/OpenMetria/) and select **Settings → Language → English**. No account, subscription or clinical server is required. Install the PWA from your browser for offline use. Instrument languages and permissions are listed in the [catalog](CATALOG.md).
 
 In professional mode, create a patient alias, choose an instrument and share a link, QR code or file. On a separate device, import the link, complete the questionnaire and share the response back. Import that response on the original device to review results. No automatic delivery or live monitoring takes place.
 

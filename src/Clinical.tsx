@@ -512,7 +512,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       <div className="clinical-heading">
         <div>
           <span className="clinical-eyebrow">
-            HUMAN TRACK · {t('ESPAÇO CLÍNICO', 'CLINICAL SPACE')}
+            OPENMETRIA · {t('ESPAÇO CLÍNICO', 'CLINICAL SPACE')}
           </span>
           <h1>{t('Painel profissional', 'Clinician dashboard')}</h1>
           <p>

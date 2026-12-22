@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Human Track</string>
+	<string>OpenMetria</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Use a câmera para ler códigos QR de compartilhamento.</string>
 	<key>CFBundleExecutable</key>

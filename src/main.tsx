@@ -32,7 +32,7 @@ import type { Packet, Data } from './types'
 import './app.css'
 const native = Capacitor.isNativePlatform()
 const portal = native
-  ? 'https://g0dswer.github.io/human-track/'
+  ? 'https://g0dswer.github.io/OpenMetria/'
   : location.origin + location.pathname
 if (!native && import.meta.env.PROD && 'serviceWorker' in navigator)
   navigator.serviceWorker.register('./sw.js')
@@ -212,7 +212,7 @@ function App() {
               }
             }}
           >
-            <h2>Human Track</h2>
+            <h2>OpenMetria</h2>
             {field}
             <button>Desbloquear / Unlock</button>
           </form>
@@ -285,7 +285,7 @@ function App() {
         <div className="bar">
           <strong>
             <img src="./icon.svg" alt="" />
-            Human Track
+            OpenMetria
           </strong>
           <div className="toggle">
             {(['patient', 'clinician'] as const).map((m, i) => (
@@ -366,12 +366,12 @@ function App() {
                 <button
                   disabled={pass.length < 6}
                   onClick={async () =>
-                    file(await seal(state, await derive(pass)), 'human-track.enc')
+                    file(await seal(state, await derive(pass)), 'openmetria.enc')
                   }
                 >
                   {t('Backup com a senha digitada', 'Back up with entered password')}
                 </button>
-                <button onClick={() => file(JSON.stringify(state), 'human-track.json')}>
+                <button onClick={() => file(JSON.stringify(state), 'openmetria.json')}>
                   JSON
                 </button>
                 <button
@@ -395,7 +395,7 @@ function App() {
                             ),
                           )
                           .join('\n'),
-                      'human-track.csv',
+                      'openmetria.csv',
                     )
                   }
                 >
@@ -559,7 +559,7 @@ function App() {
                       {t('Copiar link', 'Copy link')}
                     </button>
                     <button
-                      onClick={() => file(raw, pass ? 'human-track.enc' : 'human-track.json')}
+                      onClick={() => file(raw, pass ? 'openmetria.enc' : 'openmetria.json')}
                     >
                       <Download />
                       {t('Arquivo', 'File')}
