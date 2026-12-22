@@ -122,10 +122,7 @@ const b64 = (a: Uint8Array) => {
   return btoa(s)
 }
 const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
-export async function derive(
-  password: string,
-  salt = b64(crypto.getRandomValues(new Uint8Array(16))),
-) {
+async function passwordKey(password: string, salt: string, extractable = false) {
   if (password.length < 6) throw Error('6+')
   const raw = await crypto.subtle.importKey(
     'raw',
@@ -138,10 +135,41 @@ export async function derive(
     { name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: bytes(salt) },
     raw,
     { name: 'AES-GCM', length: 256 },
-    false,
+    extractable,
     ['encrypt', 'decrypt'],
   )
   return { key, salt }
+}
+export function derive(password: string, salt = b64(crypto.getRandomValues(new Uint8Array(16)))) {
+  return passwordKey(password, salt)
+}
+// Only enrollment temporarily permits export. Verify the supplied password
+// against the saved ciphertext before giving the provider any key material.
+export async function enrollmentSecret(raw: string, password: string) {
+  const obj = JSON.parse(raw)
+  if (obj.enc !== 1) throw Error()
+  const candidate = await passwordKey(password, obj.salt, true)
+  schema.parse((await decryptVault(obj, candidate)).value)
+  const secret = new Uint8Array(await crypto.subtle.exportKey('raw', candidate.key))
+  try {
+    return b64(secret)
+  } finally {
+    secret.fill(0)
+  }
+}
+export async function openWithSecret(raw: string, secret: string) {
+  const obj = JSON.parse(raw)
+  const material = bytes(secret)
+  if (obj.enc !== 1 || material.length !== 32) throw Error()
+  try {
+    const key = await crypto.subtle.importKey('raw', material, 'AES-GCM', false, [
+      'encrypt',
+      'decrypt',
+    ])
+    return await decryptVault(obj, { key, salt: obj.salt })
+  } finally {
+    material.fill(0)
+  }
 }
 export type Key = Awaited<ReturnType<typeof derive>>
 export async function seal(value: unknown, secret?: Key) {
@@ -158,7 +186,9 @@ export async function seal(value: unknown, secret?: Key) {
 export async function open(raw: string, password = '') {
   const obj = JSON.parse(raw)
   if (!obj.enc) return { value: obj, key: undefined }
-  const key = await derive(password, obj.salt)
+  return decryptVault(obj, await derive(password, obj.salt))
+}
+async function decryptVault(obj: { iv: string; body: string }, key: Key) {
   const plain = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: bytes(obj.iv) },
     key.key,
@@ -223,13 +253,11 @@ export function merge(d: Data, incoming: Packet, target = ''): Data {
 async function storage() {
   if (Capacitor.isNativePlatform()) {
     const { SQLiteConnection, CapacitorSQLite } = await import('@capacitor-community/sqlite')
-    const sql = await new SQLiteConnection(CapacitorSQLite).createConnection(
-      'humantrack',
-      false,
-      'no-encryption',
-      1,
-      false,
-    )
+    const sqlite = new SQLiteConnection(CapacitorSQLite)
+    // Reloading the locked web view drops the JS connection map, but the native
+    // SQLite instance can still own the previous handle.
+    await sqlite.checkConnectionsConsistency()
+    const sql = await sqlite.createConnection('humantrack', false, 'no-encryption', 1, false)
     await sql.open()
     await sql.execute(
       'CREATE TABLE IF NOT EXISTS vault (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)',

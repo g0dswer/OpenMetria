@@ -27,6 +27,15 @@ O relatório é gerado offline e contém títulos, datas e escores. Confira os t
 
 As escalas têm idiomas próprios. Leia as instruções do instrumento. O app não diagnostica, não substitui avaliação clínica, não é dispositivo médico e não monitora emergências. Nenhum alerta é entregue automaticamente. No Brasil, [CVV 188 e SAMU 192](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao/suicidio-prevencao). Os telefones podem ser ajustados em Perfil.
 
+## Biometria e chave de acesso
+
+1. Abra **Perfil → Meus dados** e defina uma senha local para os dois modos. Se já usa senha, mantenha a atual.
+2. Digite a senha local novamente e escolha **Ativar biometria** no Android ou iOS. Confirme com a biometria do aparelho. Use apenas um aparelho cujas biometrias cadastradas sejam de pessoas autorizadas a acessar os dados.
+3. No navegador, o botão **Ativar chave de acesso** requer um autenticador de plataforma com [WebAuthn PRF](https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API/WebAuthn_extensions). O navegador pode pedir a verificação duas vezes e pode usar PIN ou biometria. Se faltar suporte, use a senha local.
+4. Toque no cadeado e escolha o atalho ou informe a senha. Após mudanças nas biometrias cadastradas, pode ser necessário entrar com a senha, desativar e ativar o atalho novamente.
+
+O atalho dá acesso à chave do cofre. No Android a chave é protegida pelo [Android Keystore com autenticação biométrica](https://developer.android.com/identity/sign-in/biometric-auth). No iOS fica no [Keychain vinculado ao conjunto biométrico atual](https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/biometrycurrentset). No navegador a chave é cifrada com o segredo obtido por PRF. O aplicativo não recebe a impressão digital nem a imagem do rosto. A senha local continua necessária em outro aparelho. A troca da senha desativa o atalho. Desativá-lo no navegador remove o vínculo local, mas a credencial pode permanecer no gerenciador de chaves. Backups não incluem o atalho.
+
 ## Dados e privacidade
 
 - Em **Perfil**, defina uma senha local antes de inserir dados sensíveis. A proteção é opcional. Os dois modos pertencem ao mesmo usuário do dispositivo. Use perfis de navegador separados quando mais de uma pessoa utilizar o aparelho. O bloqueio ocorre após cinco minutos de inatividade com senha ativa.

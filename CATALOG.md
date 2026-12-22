@@ -13,6 +13,13 @@ Os idiomas estão identificados no JSON. PHQ-9 e GAD-7 estão disponíveis em in
 - [ASRS-18, gestão de direitos](https://license.tov.med.nyu.edu/product/asrs-v11-18-question-symptom-checklist): requer autorização. O [rastreador de seis itens](https://license.tov.med.nyu.edu/product/asrs6Qscreener) tem condições diferentes e não substitui a versão de 18 itens.
 - DERS, BFI, AQ-10 e WHODAS exigem verificar condições de distribuição da versão e tradução específicas. LEC-5 requer tratamento próprio de respostas múltiplas. EMA-HAM-A não está disponível como escala validada.
 
+## Revisão dos sete instrumentos pendentes
+
+- [WHODAS 2.0, ASRS-18, DASS-21 e EMA-HAM-A](docs/rights-clinical.md)
+- [AQ-10 adulto, DERS-36 e BFI](docs/rights-personality.md)
+
+**Ansiedade diária (0 a 10)** é um autorregistro original de item único para acompanhamento do momento. O escore corresponde ao valor informado. Ele não é a EMA-HAM-A, não usa pontos de corte e não tem validação psicométrica. Permanece separado do registro de 0 a 100 para preservar a escala dos históricos. As duas séries podem ser exportadas no PDF de evolução.
+
 ## Formato
 
 O arquivo schema.json define o formato JSON Schema. Índices são baseados em zero. Opções de escolha armazenam o índice selecionado; `values` permite pontuações distintas dos índices. `reverse` inverte pontuações em relação aos extremos. `subscales` associa nomes a índices de itens. `multiplier` se aplica ao total e às subescalas. `riskItems` compara a pontuação do item com `above` de forma estrita. Faixas `cutoffs` e `subscaleCutoffs` devem estar em ordem crescente. Não há pontuação imputada para respostas ausentes.

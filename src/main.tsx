@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Capacitor } from '@capacitor/core'
+import { webUnlock } from './webUnlock'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import QRCode from 'qrcode'
 import {
   Settings,
@@ -17,6 +18,8 @@ import Patient from './Patient'
 import Clinical from './Clinical'
 import {
   derive,
+  enrollmentSecret,
+  openWithSecret,
   seal,
   open,
   store,
@@ -31,6 +34,7 @@ import {
 import type { Packet, Data } from './types'
 import './app.css'
 const native = Capacitor.isNativePlatform()
+const device = native ? registerPlugin<typeof webUnlock>('VaultBiometry') : webUnlock
 const portal = native
   ? 'https://g0dswer.github.io/OpenMetria/'
   : location.origin + location.pathname
@@ -102,6 +106,18 @@ function App() {
     [target, select] = useState(''),
     [camera, scan] = useState(false),
     [saving, busy] = useState(false)
+  const [bio, setBio] = useState({ available: false, enabled: false })
+  const [checking, setChecking] = useState(false)
+  async function refreshBio() {
+    try {
+      setBio(await device.status())
+    } catch {
+      setBio({ available: false, enabled: false })
+    }
+  }
+  useEffect(() => {
+    void refreshBio()
+  }, [modal])
   const current = useRef<State>(initial)
   const t = (pt: string, en: string) => (state?.lang === 'en-US' ? en : pt)
   const fail = () =>
@@ -169,6 +185,70 @@ function App() {
       .catch(() => error('Falha ao salvar / Save failed'))
       .finally(() => busy(false))
   }
+  async function deviceUnlock() {
+    setChecking(true)
+    try {
+      const { secret } = await device.unlock({
+        reason: 'Desbloquear OpenMetria / Unlock OpenMetria',
+      })
+      const result = await openWithSecret(locked, secret)
+      const restored = schema.parse(result.value)
+      setKey(result.key)
+      load(restored)
+      password('')
+      lock('')
+      error('')
+    } catch {
+      error('Use a senha local ou tente novamente. / Use your local password or try again.')
+    } finally {
+      setChecking(false)
+    }
+  }
+  async function toggleDevice() {
+    setChecking(true)
+    error('')
+    try {
+      if (bio.enabled) await device.disable()
+      else {
+        await queue
+        const raw = await (await store()).read()
+        if (!raw || !key || JSON.parse(raw).salt !== key.salt) throw Error()
+        const secret = await enrollmentSecret(raw, pass)
+        await device.enable({
+          secret,
+          reason: t('Ativar biometria no OpenMetria', 'Enable OpenMetria biometrics'),
+        })
+      }
+    } catch {
+      error(
+        t(
+          'Não foi possível alterar o desbloqueio. Confira a senha local e a compatibilidade do aparelho.',
+          'Unable to change unlock settings. Check your local password and device support.',
+        ),
+      )
+    } finally {
+      password('')
+      await refreshBio()
+      setChecking(false)
+    }
+  }
+  async function changeLocalPassword() {
+    setChecking(true)
+    try {
+      const nextKey = await derive(pass)
+      await queue
+      if ((await device.status()).enabled) await device.disable()
+      await (await store()).write(await seal(current.current, nextKey))
+      setKey(nextKey)
+      error('')
+      password('')
+    } catch {
+      error(t('Não foi possível salvar a senha.', 'Could not save the password.'))
+    } finally {
+      await refreshBio()
+      setChecking(false)
+    }
+  }
   function close() {
     show('')
     change('')
@@ -200,6 +280,8 @@ function App() {
           <form
             onSubmit={async (e) => {
               e.preventDefault()
+              if (checking) return
+              setChecking(true)
               try {
                 const result = await open(locked, pass)
                 setKey(result.key)
@@ -209,12 +291,19 @@ function App() {
                 error('')
               } catch {
                 fail()
+              } finally {
+                setChecking(false)
               }
             }}
           >
             <h2>OpenMetria</h2>
             {field}
-            <button>Desbloquear / Unlock</button>
+            <button disabled={checking}>Desbloquear / Unlock</button>
+            {bio.enabled && bio.available && (
+              <button type="button" disabled={checking} onClick={deviceUnlock}>
+                {native ? 'Usar biometria / Use biometrics' : 'Usar chave de acesso / Use passkey'}
+              </button>
+            )}
           </form>
         ) : (
           !err && '…'
@@ -320,7 +409,7 @@ function App() {
       {modal && (
         <div className="shade">
           <section role="dialog" aria-modal="true" className="box">
-            <button className="close" aria-label="Fechar" onClick={close}>
+            <button className="close" aria-label="Fechar" disabled={checking} onClick={close}>
               <X />
             </button>
             {modal === 'profile' ? (
@@ -351,18 +440,56 @@ function App() {
                         'Unprotected. Set a password to encrypt both modes.',
                       )}
                 </p>
-                {field}
-                <button
-                  disabled={pass.length < 6}
-                  onClick={async () => {
-                    const k = await derive(pass)
-                    setKey(k)
-                    save({}, k)
-                    password('')
-                  }}
-                >
-                  {t('Definir senha local', 'Set local password')}
-                </button>
+                <fieldset className="vault-controls" disabled={checking}>
+                  {field}
+                  {key && (
+                    <>
+                      <h4>
+                        {native ? t('Biometria', 'Biometrics') : t('Chave de acesso', 'Passkey')}
+                      </h4>
+                      <p>
+                        {bio.enabled
+                          ? t(
+                              'Ativado. A troca da senha desativa este atalho.',
+                              'Enabled. Changing the password disables this shortcut.',
+                            )
+                          : !bio.available
+                            ? t(
+                                'Indisponível neste dispositivo. Continue usando a senha.',
+                                'Unavailable on this device. Continue using your password.',
+                              )
+                            : native
+                              ? t(
+                                  'Digite sua senha local acima e confirme com uma biometria cadastrada no dispositivo.',
+                                  'Enter your local password above and confirm with a biometric enrolled on the device.',
+                                )
+                              : t(
+                                  'Digite sua senha local acima. O navegador precisa de suporte a PRF e poderá pedir biometria ou PIN.',
+                                  'Enter your local password above. Your browser needs PRF support and may request biometrics or a PIN.',
+                                )}
+                      </p>
+                      {(bio.enabled || bio.available) && (
+                        <button
+                          disabled={!bio.enabled && (saving || pass.length < 6)}
+                          onClick={toggleDevice}
+                        >
+                          {bio.enabled
+                            ? native
+                              ? t('Desativar biometria', 'Disable biometrics')
+                              : t('Desativar chave de acesso', 'Disable passkey')
+                            : native
+                              ? t('Ativar biometria', 'Enable biometrics')
+                              : t('Ativar chave de acesso', 'Enable passkey')}
+                        </button>
+                      )}
+                    </>
+                  )}
+                  <button disabled={pass.length < 6 || saving} onClick={changeLocalPassword}>
+                    {key
+                      ? t('Trocar senha local', 'Change local password')
+                      : t('Definir senha local', 'Set local password')}
+                  </button>
+                </fieldset>
                 <button
                   disabled={pass.length < 6}
                   onClick={async () =>
@@ -371,9 +498,7 @@ function App() {
                 >
                   {t('Backup com a senha digitada', 'Back up with entered password')}
                 </button>
-                <button onClick={() => file(JSON.stringify(state), 'openmetria.json')}>
-                  JSON
-                </button>
+                <button onClick={() => file(JSON.stringify(state), 'openmetria.json')}>JSON</button>
                 <button
                   onClick={() =>
                     file(
@@ -421,6 +546,12 @@ function App() {
                       )
                     ) {
                       await queue
+                      try {
+                        await device.disable()
+                      } catch {
+                        error(t('Falha ao remover desbloqueio.', 'Unable to remove unlock method.'))
+                        return
+                      }
                       await (await store()).erase()
                       location.reload()
                     }
@@ -558,9 +689,7 @@ function App() {
                       <Copy />
                       {t('Copiar link', 'Copy link')}
                     </button>
-                    <button
-                      onClick={() => file(raw, pass ? 'openmetria.enc' : 'openmetria.json')}
-                    >
+                    <button onClick={() => file(raw, pass ? 'openmetria.enc' : 'openmetria.json')}>
                       <Download />
                       {t('Arquivo', 'File')}
                     </button>

@@ -1,0 +1,11 @@
+{
+  "id": "daily-anxiety",
+  "name": "Ansiedade diária (0 a 10)",
+  "version": 1,
+  "lang": "pt-BR",
+  "instructions": "Registro pessoal sem validação clínica ou pontos de corte. Registre a intensidade no momento da resposta, de 0 (nenhuma ansiedade) a 10 (maior intensidade que você consegue imaginar).",
+  "items": [
+    { "text": "Quanta ansiedade você sente agora?", "type": "slider", "max": 10 }
+  ],
+  "license": "MIT, registro original do projeto"
+}
