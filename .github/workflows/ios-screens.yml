@@ -1,0 +1,55 @@
+name: OpenMetria iOS screenshots
+on:
+  push:
+    branches: [ci/openmetria-ios-screens]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Build for the iOS simulator
+        run: |
+          xcrun simctl list devices available
+          xcodebuild -quiet -workspace ios/App/App.xcworkspace -scheme App \
+            -configuration Release -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Capture the first screen on iPhone and iPad
+        run: |
+          mkdir screens
+          xcrun simctl list devices available -j > devices.json
+          for family in iPhone iPad; do
+            if [[ "$family" == iPhone ]]; then
+              pattern='iPhone (1[5-9]|Air) Pro Max'
+            else
+              pattern='iPad Pro 13-inch'
+            fi
+            udid=$(jq -er --arg pattern "$pattern" '[.devices | to_entries[] | select(.key|contains("SimRuntime.iOS-")) | .value[] | select(.name|test($pattern))] | last | .udid' devices.json)
+            xcrun simctl boot "$udid"
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl install "$udid" "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphonesimulator/App.app"
+            xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
+            xcrun simctl launch "$udid" org.humantrack.local -AppleLanguages '(pt-BR)' -AppleLocale pt_BR
+            sleep 15
+            xcrun simctl io "$udid" screenshot "screens/$family.png"
+            sips -g pixelHeight -g pixelWidth "screens/$family.png"
+            xcrun simctl shutdown "$udid"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screens
+          path: screens/*.png
+          if-no-files-found: error
+          retention-days: 3
