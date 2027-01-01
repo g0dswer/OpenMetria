@@ -141,6 +141,36 @@ describe('assistant text', () => {
     expect(text).not.toContain('SEGREDO')
     expect(text).not.toMatch(/2026|Formulação/)
   })
+  it('counts each night once when its records straddle a 30-day block', () => {
+    const points = moodPoints(
+      [
+        entry('a', new Date(2026, 11, 1, 9), { sleepHours: 2, polarity: 1 }),
+        entry('b', new Date(2026, 11, 1, 15), { sleepHours: 8, polarity: 3 }),
+      ],
+      from,
+      now,
+    )
+    expect(sleepDays(points).map((p) => p.sleepHours)).toEqual([8])
+    const rows = buildBrief({ ...input, points }, from, now, 'pt-BR')
+      .split('\n')
+      .filter((l) => l.includes('sono n='))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toContain('humor n=2, média +2')
+    expect(rows[0]).toContain('sono n=1, média 8 h, registros abaixo de 5 h: 0')
+  })
+  it('covers every day of the period exactly once', () => {
+    const points = moodPoints(
+      Array.from({ length: 400 }, (_, i) =>
+        entry(String(i), new Date(2026, 11, 31 - i, 9), { sleepHours: 6, polarity: 0 }),
+      ),
+      rangeStart(12, now),
+      now,
+    )
+    const text = buildBrief({ ...input, points }, rangeStart(12, now), now, 'pt-BR')
+    const sum = (re: RegExp) => [...text.matchAll(re)].reduce((n, m) => n + Number(m[1]), 0)
+    expect(sum(/humor n=(\d+)/g)).toBe(points.length)
+    expect(sum(/sono n=(\d+)/g)).toBe(sleepDays(points).length)
+  })
   it('adds the formulation only when given', () => {
     const formulation = {
       id: 'f',

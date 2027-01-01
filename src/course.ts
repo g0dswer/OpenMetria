@@ -161,11 +161,14 @@ export function buildBrief(
   const section = (title: string, rows: string[]) =>
     out.push('', '## ' + title, ...(rows.length ? rows : [t('Sem registros.', 'No records.')]))
   const blocks: string[] = []
-  for (let end = now, i = 0; end > from; i++, end -= 30 * DAY) {
-    const start = Math.max(from, end - 30 * DAY)
-    const rows = input.points.filter(
-      (p) => p.time <= end && (p.time > start || (start === from && p.time === from)),
-    )
+  // Blocks hold whole local days, so a day's records are never split between two.
+  const d = new Date(now)
+  const daysAgo = (n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - n).getTime()
+  for (let n = 0; daysAgo(n) >= from; n += 30) {
+    const start = Math.max(from, daysAgo(n + 29)),
+      end = daysAgo(n)
+    const next = daysAgo(n - 1)
+    const rows = input.points.filter((p) => p.time >= start && p.time < next)
     const moods = rows.flatMap((p) => (p.polarity === undefined ? [] : [p.polarity]))
     const nights = sleepDays(rows).map((p) => p.sleepHours)
     if (!moods.length && !nights.length) continue
