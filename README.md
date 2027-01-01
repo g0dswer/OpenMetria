@@ -17,6 +17,19 @@ O certificado Android de distribuição tem SHA-256 `bc4d4493a7c89861a99dc16ee06
 3. No dispositivo original, use **Importar retorno**. O identificador da atribuição liga o retorno ao paciente. Para diário ou escala avulsa, selecione a pessoa. O painel calcula os resultados e exporta PDF.
 4. No modo **Paciente**, registre humor, pensamentos ou impulsos. Filtre e compartilhe apenas o período desejado. Em **Metas**, escolha o nível acordado e devolva a atualização.
 
+### Acompanhamento do paciente no modo profissional
+
+Ao selecionar um paciente, o painel mostra os últimos registros, os medicamentos em uso e seis seções.
+
+- **Resumo**: pontos de atenção, linha do tempo e relatório PDF. Medicamentos entram no PDF por padrão e a formulação só entra se for marcada.
+- **Humor**: gráfico de oscilação de −5 a +5 em 3, 6 ou 12 meses, com faixa de eutimia de −1 a +1, episódios, início de medicamentos e horas de sono. Use **Registrar humor** e **Registrar episódio**. O paciente pode informar oscilação e sono no próprio diário e devolver os registros. Registros do paciente não são editáveis pelo profissional.
+- **Medicamentos**: nome, dose informada, início e término. O aplicativo não prescreve nem verifica doses ou interações.
+- **Escalas**: envio, gráficos, comparação e metas GAS.
+- **Formulação**: modelo dos 5 Ps, salvo enquanto você digita.
+- **IA**: prepara um texto sem nome e com datas relativas para copiar. O aplicativo não se conecta a nenhum serviço de IA. Colar o texto em um serviço externo tira os dados do dispositivo. Avalie autorização, LGPD e risco de reidentificação.
+
+A escala de oscilação e a escala de cinco rostos são diferentes e não são convertidas entre si. As faixas e o destaque de sono abaixo de 5 h são recursos visuais, sem validação diagnóstica. Veja as [fontes](CATALOG.md#acompanhamento-longitudinal). Backups antigos continuam compatíveis. Não restaure um backup novo em uma versão antiga do aplicativo, pois ela descarta esses campos.
+
 ### Relatório de evolução do paciente
 
 Em **Instrumentos → Exportar evolução em PDF**, escolha 7, 30 ou 90 dias ou informe datas inclusivas. Escolha dia ou semana e marque os questionários desejados. A lista mostra quantas respostas foram concluídas e os escores inicial e final. No celular, use o menu de compartilhamento disponível no sistema. No navegador, é possível baixar o PDF e anexá-lo manualmente.
@@ -66,6 +79,7 @@ O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages 
 | src/vault.ts e src/types.ts | Esquema v1 e validação Zod. Snapshot transacional no IndexedDB com Dexie ou SQLite nativo. Atribuições preservam a versão da escala. Cada modo mantém seus próprios registros, metas e respostas. |
 | instruments/ e src/engine.ts | JSON Schema, instrumentos e correção local |
 | src/Patient.tsx e src/Clinical.tsx | Experiências de paciente e profissional |
+| src/course.ts, src/MoodChart.tsx e src/CarePanels.tsx | Oscilação do humor, sono, episódios, medicamentos, formulação e texto para IA |
 | src/Editor.tsx e src/gas.ts | Editor de escalas, GAS e estatística descritiva |
 | src/main.tsx e offline.mjs | Perfil, compartilhamento e cache estático |
 | android/ e ios/ | Projetos Capacitor |
@@ -78,6 +92,8 @@ Veja [como contribuir](CONTRIBUTING.md). Esta é uma versão experimental. Cober
 OpenMetria is a local-first measurement and mood tracking application. [Open the web app](https://g0dswer.github.io/OpenMetria/) and select **Settings → Language → English**. No account, subscription or clinical server is required. Install the PWA from your browser for offline use. Instrument languages and permissions are listed in the [catalog](CATALOG.md).
 
 In professional mode, create a patient alias, choose an instrument and share a link, QR code or file. On a separate device, import the link, complete the questionnaire and share the response back. Import that response on the original device to review results. No automatic delivery or live monitoring takes place.
+
+Each patient has Summary, Mood, Medications, Scales, Formulation and AI sections. Mood charts oscillation from −5 to +5 over 3, 6 or 12 months with episodes, medication starts and sleep. The AI section only prepares text without the name and with relative dates for you to copy. The app connects to no AI service. Bands and the under 5 h sleep highlight are visual cues, not diagnostic thresholds.
 
 Set a local password before storing sensitive information. Both modes share one vault. Use separate browser profiles for different users. Encrypt backups and exchange packets separately, share passwords out of band and keep backups before clearing storage. Unencrypted links, files and reports are readable by their recipients. Restoring a backup replaces both modes. There is no password recovery. This is not a medical device, diagnostic tool or emergency service.
 
