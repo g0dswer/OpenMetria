@@ -415,6 +415,17 @@ function App() {
             {modal === 'profile' ? (
               <>
                 <h2>{t('Perfil e privacidade', 'Profile & privacy')}</h2>
+                {Capacitor.getPlatform() === 'ios' && (
+                  <p>
+                    <a
+                      href="https://github.com/g0dswer/OpenMetria/blob/c44d234aff427191273d8c94dc837815ed783caa/docs/privacy-ios.md"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Política de privacidade', 'Privacy policy')}
+                    </a>
+                  </p>
+                )}
                 <label>
                   Idioma / Language
                   <select
