@@ -1,0 +1,47 @@
+name: iOS release archive
+on:
+  push:
+    branches: ['release/ios-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Archive for a physical device without signing credentials
+        run: |
+          xcodebuild -version
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/OpenMetria.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO archive
+      - name: Check and package the unsigned archive for local signing
+        working-directory: ${{ runner.temp }}
+        run: |
+          app=OpenMetria.xcarchive/Products/Applications/App.app
+          test -s "$app/public/index.html"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+          lipo -verify_arch arm64 "$app/App"
+          ditto -c -k --keepParent OpenMetria.xcarchive OpenMetria.xcarchive.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ios-${{ github.sha }}
+          path: ${{ runner.temp }}/OpenMetria.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 3
