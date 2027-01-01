@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { z } from 'zod'
 import { validate, score, type Instrument } from './engine'
 import type { Data, Packet } from './types'
+import { validDay } from './course'
 import LZ from 'lz-string'
 const text = z.string(),
   id = text.min(1).max(150),
@@ -18,6 +19,9 @@ const entry = z.object({
   kind: z.enum(['mood', 'rpd', 'dbt']),
   emotions: z.array(z.object({ name: text, intensity: num.min(0).max(100) })),
   moodScore: num.optional(),
+  polarity: num.min(-5).max(5).optional(),
+  sleepHours: num.min(0).max(24).optional(),
+  recordedBy: z.literal('clinician').optional(),
   note: text.optional(),
   situation: text.optional(),
   automaticThoughts: text.optional(),
@@ -62,6 +66,23 @@ const goal = z.object({
   weight: num.positive(),
   evaluations: z.array(z.object({ timestamp: date, level })),
 })
+const day = text.regex(/^\d{4}-\d{2}-\d{2}$/).refine(validDay)
+const span = { start: day, end: day.optional(), note: text.optional() }
+const ordered = (x: { start: string; end?: string }) => !x.end || x.end >= x.start
+const episode = z
+  .object({ ...base, ...span, kind: z.enum(['depressive', 'hypomanic', 'manic', 'mixed']) })
+  .refine(ordered)
+const medication = z.object({ ...base, ...span, name: text.min(1), dose: text }).refine(ordered)
+const formulation = z.object({
+  ...base,
+  updatedAt: date,
+  presenting: text,
+  predisposing: text,
+  precipitating: text,
+  perpetuating: text,
+  protective: text,
+  plan: text,
+})
 const payload = z.object({
   kind: z.enum(['assign', 'return']),
   assignments: assignment.array().optional(),
@@ -79,6 +100,10 @@ const dataset = z.object({
   goals: goal.array(),
   groups: z.array(z.object({ id, name: text, instrumentId: id, anonymous: bool })),
   custom: instrument.array(),
+  // Vaults and backups written before these collections existed must still open.
+  episodes: episode.array().default([]),
+  medications: medication.array().default([]),
+  formulations: formulation.array().default([]),
   rho: num.min(0).max(1),
 })
 export const schema = z.object({
@@ -102,6 +127,9 @@ export function empty(): Data {
     goals: [],
     groups: [],
     custom: [],
+    episodes: [],
+    medications: [],
+    formulations: [],
     rho: 0.3,
   }
 }
@@ -238,7 +266,10 @@ export function merge(d: Data, incoming: Packet, target = ''): Data {
         participant: a.anonymous ? undefined : r.participant,
       })
     }
-    for (const e of p.entries ?? []) add(next.entries, { ...e, patientId: manual() })
+    for (const e of p.entries ?? []) {
+      // Authorship is local. A received diary is always the patient's own record.
+      add(next.entries, { ...e, patientId: manual(), recordedBy: undefined })
+    }
     for (const g of p.goals ?? []) {
       const existing = next.goals.find((x) => x.id === g.id)
       if (!existing) throw Error()

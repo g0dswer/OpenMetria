@@ -29,6 +29,9 @@ import { gasTScore } from './gas'
 import type { Props, Entry, Answer } from './types'
 import './patient.css'
 import { VirtualHistory } from './VirtualHistory'
+import { MoodChart, PolaritySelect, RangePicker } from './MoodChart'
+import { moodPoints, rangeStart } from './course'
+import { moodText } from './CarePanels'
 
 const emotions = [
   'Alegria',
@@ -96,6 +99,9 @@ export default function Patient({ data, update, share, profile, receive, lang }:
   const [kind, setKind] = useState<Entry['kind'] | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [mood, setMood] = useState(2)
+  const [polarity, setPolarity] = useState('')
+  const [sleep, setSleep] = useState('')
+  const [months, setMonths] = useState(3)
   const [date, setDate] = useState(localTime(new Date()))
   const [selected, setSelected] = useState<Record<string, number>>({})
   const [fields, setFields] = useState<Record<string, string>>({})
@@ -121,6 +127,8 @@ export default function Patient({ data, update, share, profile, receive, lang }:
     setKind(k)
     setEditing(e?.id ?? null)
     setMood(e?.moodScore ?? 2)
+    setPolarity(e?.polarity === undefined ? '' : String(e.polarity))
+    setSleep(e?.sleepHours === undefined ? '' : String(e.sleepHours))
     setDate(localTime(e ? new Date(e.timestamp) : new Date()))
     setSelected(Object.fromEntries((e?.emotions ?? []).map((x) => [x.name, x.intensity])))
     setFields({
@@ -150,6 +158,8 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       isRetroactive: timestamp.slice(0, 10) !== new Date().toISOString().slice(0, 10),
       ...fields,
       moodScore: kind === 'mood' ? mood : undefined,
+      polarity: kind === 'mood' && polarity ? Number(polarity) : undefined,
+      sleepHours: kind === 'mood' && sleep ? Number(sleep) : undefined,
       isStrongThought: strong,
       cognitiveDistortions: kind === 'rpd' ? checks : [],
       skillsUsed: kind === 'dbt' ? checks : [],
@@ -229,6 +239,10 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       )
     })
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+  const now = Date.now()
+  const hasCourse = data.entries.some(
+    (e) => e.kind === 'mood' && (e.polarity !== undefined || e.sleepHours !== undefined),
+  )
   const chart = filtered
     .filter((e) => e.kind === 'mood')
     .slice()
@@ -254,6 +268,8 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       e.skillsUsed?.join('; ') ?? '',
       e.outcome ?? '',
       e.note ?? '',
+      e.polarity ?? '',
+      e.sleepHours ?? '',
     ])
     let blob: Blob, filename: string
     if (format === 'pdf') {
@@ -282,9 +298,10 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               .map(
                 (v) =>
                   '"' +
-                  String(v)
-                    .replace(/^([=+@-]|\s)/, "'$1")
-                    .replaceAll('"', '""') +
+                  (typeof v === 'number' ? String(v) : v.replace(/^([=+@-]|\s)/, "'$1")).replaceAll(
+                    '"',
+                    '""',
+                  ) +
                   '"',
               )
               .join(','),
@@ -474,6 +491,25 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                 value={mood}
                 onChange={(e) => setMood(+e.target.value)}
               />
+              <label className="pt-field">
+                {t(
+                  'Oscilação do humor, de −5 a +5 (opcional)',
+                  'Mood oscillation, −5 to +5 (optional)',
+                )}
+                <PolaritySelect value={polarity} onChange={setPolarity} lang={lang} />
+              </label>
+              <label className="pt-field">
+                {t('Horas de sono (opcional)', 'Hours of sleep (optional)')}
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  max="24"
+                  step="any"
+                  value={sleep}
+                  onChange={(e) => setSleep(e.target.value)}
+                />
+              </label>
             </>
           )}
           {kind === 'rpd' &&
@@ -615,6 +651,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
             className="pt-primary"
             disabled={
               !date ||
+              (kind === 'mood' && !!sleep && !(Number(sleep) >= 0 && Number(sleep) <= 24)) ||
               new Date(date) > new Date() ||
               (kind === 'rpd' && !fields.situation?.trim()) ||
               (kind === 'dbt' && !fields.impulse?.trim())
@@ -950,6 +987,17 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               {t('Pensamentos fortes', 'Strong thoughts')}
             </label>
           </div>
+          {hasCourse && (
+            <>
+              <RangePicker value={months} onChange={setMonths} lang={lang} />
+              <MoodChart
+                points={moodPoints(data.entries, rangeStart(months, now), now)}
+                from={rangeStart(months, now)}
+                to={now}
+                lang={lang}
+              />
+            </>
+          )}
           {chart.length > 0 && (
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={chart}>
@@ -1001,6 +1049,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                   <small>
                     {[
                       e.kind === 'mood' && e.moodScore !== undefined ? faces[e.moodScore] : '',
+                      moodText(e, lang),
                       e.situation,
                       e.automaticThoughts,
                       e.actions,

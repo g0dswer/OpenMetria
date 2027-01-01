@@ -25,6 +25,7 @@ test('custom questionnaire QR is readable and draft survives reload offline', as
   await pro.getByText('Novo paciente', { exact: true }).click()
   await pro.getByLabel('Nome ou pseudônimo').fill('Local')
   await pro.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await pro.getByRole('button', { name: 'Escalas', exact: true }).click()
   await pro
     .getByRole('combobox', { name: 'Instrumento', exact: true })
     .selectOption({ label: 'Teste diário' })

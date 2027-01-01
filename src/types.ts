@@ -5,7 +5,12 @@ export type Entry = {
   timestamp: string
   kind: 'mood' | 'rpd' | 'dbt'
   emotions: { name: string; intensity: number }[]
+  /** Five-face diary scale, 0 to 4. */
   moodScore?: number
+  /** Mood oscillation, -5 (depression) to +5 (elation). Not convertible to moodScore. */
+  polarity?: number
+  sleepHours?: number
+  recordedBy?: 'clinician'
   note?: string
   situation?: string
   automaticThoughts?: string
@@ -61,6 +66,36 @@ export type Goal = {
   weight: number
   evaluations: { timestamp: string; level: number }[]
 }
+export type EpisodeKind = 'depressive' | 'hypomanic' | 'manic' | 'mixed'
+/** Calendar days are stored as YYYY-MM-DD in local time. */
+export type Episode = {
+  id: string
+  patientId: string
+  kind: EpisodeKind
+  start: string
+  end?: string
+  note?: string
+}
+export type Medication = {
+  id: string
+  patientId: string
+  name: string
+  dose: string
+  start: string
+  end?: string
+  note?: string
+}
+export type Formulation = {
+  id: string
+  patientId: string
+  updatedAt: string
+  presenting: string
+  predisposing: string
+  precipitating: string
+  perpetuating: string
+  protective: string
+  plan: string
+}
 export type Group = { id: string; name: string; instrumentId: string; anonymous: boolean }
 export type Data = {
   patients: Person[]
@@ -70,6 +105,9 @@ export type Data = {
   goals: Goal[]
   groups: Group[]
   custom: Instrument[]
+  episodes: Episode[]
+  medications: Medication[]
+  formulations: Formulation[]
   rho: number
 }
 export type Packet = {

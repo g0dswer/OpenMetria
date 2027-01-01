@@ -20,6 +20,14 @@ Os idiomas estão identificados no JSON. PHQ-9 e GAD-7 estão disponíveis em in
 
 **Ansiedade diária (0 a 10)** é um autorregistro original de item único para acompanhamento do momento. O escore corresponde ao valor informado. Ele não é a EMA-HAM-A, não usa pontos de corte e não tem validação psicométrica. Permanece separado do registro de 0 a 100 para preservar a escala dos históricos. As duas séries podem ser exportadas no PDF de evolução.
 
+## Acompanhamento longitudinal
+
+O registro de oscilação (−5 a +5) é original deste aplicativo. Não é a NIMH-LCM nem outra escala publicada, e a faixa de −1 a +1 é uma convenção visual sem validação psicométrica. As referências abaixo, consultadas no PubMed, sustentam o princípio e não validam esta implementação.
+
+- Registro prospectivo do curso do humor: Denicoff KD et al. Psychol Med. 2000;30(6):1391–7. [doi:10.1017/s0033291799002810](https://doi.org/10.1017/s0033291799002810). Valida a NIMH-LCM-p preenchida por clínicos, um instrumento diferente.
+- Sono e humor: Bauer M et al. Bipolar Disord. 2006;8(2):160–7. [doi:10.1111/j.1399-5618.2006.00294.x](https://doi.org/10.1111/j.1399-5618.2006.00294.x). Estudo observacional com 59 pacientes. Correlação significativa em 41% deles. Destaca mudanças acima de 3 h em relação ao padrão da pessoa. Não define 5 h como limite. Esse valor é apenas um destaque visual.
+- Formulação de caso: Macneil CA et al. BMC Med. 2012;10:111. [doi:10.1186/1741-7015-10-111](https://doi.org/10.1186/1741-7015-10-111). Artigo conceitual que descreve os cinco Ps e reconhece que a pesquisa sobre efeito nos desfechos e confiabilidade entre avaliadores ainda é limitada. O campo de hipóteses e plano foi acrescentado neste aplicativo.
+
 ## Formato
 
 O arquivo schema.json define o formato JSON Schema. Índices são baseados em zero. Opções de escolha armazenam o índice selecionado; `values` permite pontuações distintas dos índices. `reverse` inverte pontuações em relação aos extremos. `subscales` associa nomes a índices de itens. `multiplier` se aplica ao total e às subescalas. `riskItems` compara a pontuação do item com `above` de forma estrita. Faixas `cutoffs` e `subscaleCutoffs` devem estar em ordem crescente. Não há pontuação imputada para respostas ausentes.

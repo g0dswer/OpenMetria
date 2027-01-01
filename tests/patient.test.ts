@@ -12,6 +12,9 @@ const empty: Data = {
   goals: [],
   groups: [],
   custom: [],
+  episodes: [],
+  medications: [],
+  formulations: [],
   rho: 0.3,
 }
 
