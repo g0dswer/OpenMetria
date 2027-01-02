@@ -14,6 +14,7 @@ import {
   Copy,
   Share2,
 } from 'lucide-react'
+import { useUpdates, UpdateNotice, UpdatePanel } from './MobileUpdates'
 import Patient from './Patient'
 import Clinical from './Clinical'
 import {
@@ -106,6 +107,7 @@ function App() {
     [target, select] = useState(''),
     [camera, scan] = useState(false),
     [saving, busy] = useState(false)
+  const updates = useUpdates(!!state && !locked)
   const [bio, setBio] = useState({ available: false, enabled: false })
   const [checking, setChecking] = useState(false)
   async function refreshBio() {
@@ -117,6 +119,15 @@ function App() {
   }
   useEffect(() => {
     void refreshBio()
+    const refreshWhenActive = () => {
+      if (document.visibilityState === 'visible') void refreshBio()
+    }
+    window.addEventListener('focus', refreshWhenActive)
+    document.addEventListener('visibilitychange', refreshWhenActive)
+    return () => {
+      window.removeEventListener('focus', refreshWhenActive)
+      document.removeEventListener('visibilitychange', refreshWhenActive)
+    }
   }, [modal])
   const current = useRef<State>(initial)
   const t = (pt: string, en: string) => (state?.lang === 'en-US' ? en : pt)
@@ -198,8 +209,26 @@ function App() {
       password('')
       lock('')
       error('')
-    } catch {
-      error('Use a senha local ou tente novamente. / Use your local password or try again.')
+    } catch (cause) {
+      const code = (cause as { code?: unknown })?.code
+      const message = cause instanceof Error ? cause.message : String(cause)
+      const normalized = message.toLowerCase()
+      const invalidated =
+        code === 'biometric_set_changed' ||
+        normalized.includes('biometric_set_changed') ||
+        normalized.includes('biometric enrollment changed')
+      if (native) await refreshBio()
+      error(
+        invalidated
+          ? t(
+              'O vínculo biométrico foi invalidado após uma mudança nas digitais. Desbloqueie com a senha local e ative a biometria novamente.',
+              'The biometric link was invalidated after an enrollment change. Unlock with your local password and enable biometrics again.',
+            )
+          : t(
+              'A biometria não foi confirmada. Tente novamente.',
+              'Biometric verification was not confirmed. Try again.',
+            ),
+      )
     } finally {
       setChecking(false)
     }
@@ -387,7 +416,10 @@ function App() {
           <div className="tools">
             {saving && '…'}
             {key && (
-              <button aria-label="Bloquear" onClick={() => queue.then(() => location.reload())}>
+              <button
+                aria-label={t('Bloquear', 'Lock')}
+                onClick={() => queue.then(() => location.reload())}
+              >
                 <LockKeyhole />
               </button>
             )}
@@ -398,6 +430,9 @@ function App() {
         </div>
       </header>
       {err && !modal && <p role="alert">{err}</p>}
+      {native && (
+        <UpdateNotice updates={updates} en={state.lang === 'en-US'} show={props.profile} />
+      )}
       <main>{patient ? <Patient {...props} /> : <Clinical {...props} />}</main>
       <footer>
         {t(
@@ -409,7 +444,12 @@ function App() {
       {modal && (
         <div className="shade">
           <section role="dialog" aria-modal="true" className="box">
-            <button className="close" aria-label="Fechar" disabled={checking} onClick={close}>
+            <button
+              className="close"
+              aria-label={t('Fechar', 'Close')}
+              disabled={checking}
+              onClick={close}
+            >
               <X />
             </button>
             {modal === 'profile' ? (
@@ -418,7 +458,7 @@ function App() {
                 {Capacitor.getPlatform() === 'ios' && (
                   <p>
                     <a
-                      href="https://github.com/g0dswer/OpenMetria/blob/c44d234aff427191273d8c94dc837815ed783caa/docs/privacy-ios.md"
+                      href="https://github.com/g0dswer/OpenMetria/blob/main/docs/privacy-ios.md"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -439,6 +479,7 @@ function App() {
                 <button onClick={() => save({ theme: state.theme === 'light' ? 'dark' : 'light' })}>
                   {t('Alternar tema', 'Toggle theme')}
                 </button>
+                {native && <UpdatePanel updates={updates} en={state.lang === 'en-US'} />}
                 <h3>{t('Meus dados', 'My data')}</h3>
                 <p>
                   {key
@@ -645,10 +686,20 @@ function App() {
                 <input
                   type="file"
                   multiple
-                  accept=".enc,.json"
+                  accept={Capacitor.getPlatform() === 'android' ? '*/*' : '.enc,.json'}
                   onChange={async (e) => {
                     const files = Array.from(e.target.files ?? [])
                     if (files.length) {
+                      if (files.some((f) => !/\.(enc|json)$/i.test(f.name))) {
+                        e.currentTarget.value = ''
+                        error(
+                          t(
+                            'Selecione apenas arquivos de backup .enc ou .json.',
+                            'Select only .enc or .json backup files.',
+                          ),
+                        )
+                        return
+                      }
                       const batch = await Promise.all(files.map((f) => f.text()))
                       if (batch.length === 1) change(batch[0])
                       else await receive(batch)

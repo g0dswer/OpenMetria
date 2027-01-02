@@ -57,7 +57,15 @@ npm run preview
 
 Para editar use `npm run dev`. Os testes E2E locais usam Chrome instalado com `npx playwright test`. No CI o navegador é Chromium. Para empacotar, faça o build web e execute `npx cap sync android` ou `npx cap sync ios`. Use Android Studio com JDK 21 e SDK 35, ou Xcode com CocoaPods no macOS. Para instalar sem loja no iPhone, abra o site no Safari e adicione à Tela de Início. O build para aparelho nativo depende da assinatura do proprietário.
 
-O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages na main, verifica o simulador iOS e anexa um APK a Releases em tags v*. Em forks sem os quatro segredos de assinatura indicados no workflow, o artefato tem assinatura de depuração e é destinado a testes. O fluxo verifica a assinatura com apksigner e publica o SHA-256 junto ao APK. Configure Pages com origem GitHub Actions em um fork e ajuste a URL pública nativa em `src/main.tsx`.
+O fluxo em `.github/workflows/ci.yml` testa PRs, publica a PWA via GitHub Pages na main, verifica o simulador iOS e publica um APK e um IPA sem assinatura em Releases com tags como `v0.1.0-alpha.11`. Em forks sem os quatro segredos de assinatura indicados no workflow, o artefato tem assinatura de depuração e é destinado a testes. O fluxo verifica a assinatura com apksigner e publica o SHA-256 junto ao APK. Configure Pages com origem GitHub Actions em um fork e ajuste a URL pública nativa em `src/main.tsx`.
+
+### Atualizações pelo GitHub
+
+A partir de `v0.1.0-alpha.11`, os apps nativos consultam as versões públicas do GitHub ao abrir ou voltar ao app desbloqueado. Após uma consulta bem-sucedida, aguardam seis horas para outra consulta automática. Em Configurações você pode desativar a busca ou verificar a qualquer momento. A consulta fornece ao GitHub dados técnicos da conexão, como o IP, sem enviar os registros. O uso offline continua disponível.
+
+Instale a primeira versão com esse recurso manualmente. No Android, o app confere o SHA-256, o pacote, a versão e a assinatura antes de abrir o instalador do sistema. Se solicitado, autorize a fonte e toque novamente em Atualizar. No iOS, baixe o IPA, assine e instale usando a mesma identidade da instalação anterior. Faça backup criptografado antes de trocar de assinatura ou remover o app.
+
+Para publicar, use uma tag SemVer com prefixo v. O fluxo grava a tag nos dois aplicativos e usa o número da execução como build. Versões estáveis ignoram pré-lançamentos. Mantenha a sequência crescente dos builds e a chave Android. Em forks, ajuste também o repositório em `src/releases.ts` e `ReleaseInstaller.java`.
 
 ### Estrutura
 

@@ -23,9 +23,16 @@ import {
   CartesianGrid,
 } from 'recharts'
 import { jsPDF } from 'jspdf'
-import { savePDF } from './files'
-import { catalog, score } from './engine'
+import { saveFile, savePDF } from './files'
+import { catalog, score, type Item } from './engine'
 import { gasTScore } from './gas'
+import {
+  formatLocalDate,
+  isOverdueDate,
+  localDay,
+  localDayFromTimestamp,
+  localizeEmotion,
+} from './localDates'
 import type { Props, Entry, Answer } from './types'
 import './patient.css'
 import { VirtualHistory } from './VirtualHistory'
@@ -50,26 +57,6 @@ const emotions = [
   'Orgulho',
   'Preocupação',
 ]
-const emotionsEn = [
-  'Joy',
-  'Sadness',
-  'Anger',
-  'Fear',
-  'Disgust',
-  'Surprise',
-  'Anxiety',
-  'Shame',
-  'Guilt',
-  'Relief',
-  'Calm',
-  'Hope',
-  'Frustration',
-  'Loneliness',
-  'Gratitude',
-  'Envy',
-  'Pride',
-  'Worry',
-]
 const distortions = [
   'Catastrofização',
   'Leitura mental',
@@ -87,6 +74,23 @@ const faces = ['😣', '🙁', '😐', '🙂', '😊']
 const id = () => crypto.randomUUID()
 const localTime = (d: Date) =>
   new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+
+export function hasAnswer(item: Item, value: number | string | undefined): boolean {
+  if (item.type === 'text') return typeof value === 'string' && value.trim().length > 0
+  if (item.type === 'multi') {
+    if (typeof value !== 'string' || !value.trim()) return false
+    const selected = value.split(' | ')
+    return (
+      new Set(selected).size === selected.length &&
+      selected.every((option) => item.options?.includes(option))
+    )
+  }
+  if (typeof value !== 'number' || !Number.isInteger(value)) return false
+  return (
+    value >= 0 &&
+    value <= (item.type === 'choice' ? (item.options?.length ?? 0) - 1 : (item.max ?? 100))
+  )
+}
 
 export default function Patient({ data, update, share, profile, receive, lang }: Props) {
   const en = lang === 'en-US',
@@ -147,7 +151,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       kind: kind!,
       emotions: Object.entries(selected).map(([name, intensity]) => ({ name, intensity })),
       updatedAt: new Date().toISOString(),
-      isRetroactive: timestamp.slice(0, 10) !== new Date().toISOString().slice(0, 10),
+      isRetroactive: localDay(new Date(timestamp)) !== localDay(new Date()),
       ...fields,
       moodScore: kind === 'mood' ? mood : undefined,
       isStrongThought: strong,
@@ -165,22 +169,13 @@ export default function Patient({ data, update, share, profile, receive, lang }:
     setAnswers(draft?.answers ?? [])
     setNote(draft?.patientNote ?? '')
     setParticipant(draft?.participant ?? '')
-    setStep(
-      draft
-        ? Math.max(
-            0,
-            Array.from({ length: a.instrument.items.length }, (_, i) => draft.answers[i]).findIndex(
-              (v) => v === undefined,
-            ),
-          )
-        : 0,
-    )
-    if (
-      draft &&
-      draft.answers.length === a.instrument.items.length &&
-      a.instrument.items.every((_, i) => draft.answers[i] !== undefined)
-    )
-      setStep(a.instrument.items.length)
+    if (!draft) setStep(0)
+    else {
+      const nextMissing = a.instrument.items.findIndex(
+        (item, i) => !hasAnswer(item, draft.answers[i]),
+      )
+      setStep(nextMissing < 0 ? a.instrument.items.length : nextMissing)
+    }
   }
   const saveAnswer = (
     a: typeof current,
@@ -233,17 +228,17 @@ export default function Patient({ data, update, share, profile, receive, lang }:
     .filter((e) => e.kind === 'mood')
     .slice()
     .reverse()
-    .map((e) => ({ date: new Date(e.timestamp).toLocaleDateString(lang), score: e.moodScore ?? 0 }))
-  const exportHistory = (format: 'pdf' | 'json' | 'csv') => {
+    .map((e) => ({ date: formatLocalDate(e.timestamp, lang), score: e.moodScore ?? 0 }))
+  const exportHistory = async (format: 'pdf' | 'json' | 'csv') => {
     if (format === 'json') {
       share({ kind: 'return', entries: filtered })
       return
     }
     const lines = filtered.map((e) => [
-      e.timestamp,
+      formatLocalDate(e.timestamp, lang),
       e.kind,
       e.moodScore ?? '',
-      e.emotions.map((x) => x.name + ': ' + x.intensity).join('; '),
+      e.emotions.map((x) => localizeEmotion(x.name, lang) + ': ' + x.intensity).join('; '),
       e.situation ?? '',
       e.automaticThoughts ?? '',
       e.actions ?? '',
@@ -255,7 +250,6 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       e.outcome ?? '',
       e.note ?? '',
     ])
-    let blob: Blob, filename: string
     if (format === 'pdf') {
       const doc = new jsPDF()
       doc.text(t('Histórico pessoal', 'Personal history'), 15, 18)
@@ -274,32 +268,31 @@ export default function Patient({ data, update, share, profile, receive, lang }:
       void savePDF(doc, 'historico.pdf')
       return
     }
-    blob = new Blob(
+    const blob = new Blob(
       [
-        lines
-          .map((l) =>
-            l
-              .map(
-                (v) =>
-                  '"' +
-                  String(v)
-                    .replace(/^([=+@-]|\s)/, "'$1")
-                    .replaceAll('"', '""') +
-                  '"',
-              )
-              .join(','),
-          )
-          .join('\n'),
+        '\ufeff' +
+          lines
+            .map((l) =>
+              l
+                .map(
+                  (v) =>
+                    '"' +
+                    String(v)
+                      .replace(/^([=+@-]|\s)/, "'$1")
+                      .replaceAll('"', '""') +
+                    '"',
+                )
+                .join(','),
+            )
+            .join('\n'),
       ],
       { type: 'text/csv;charset=utf-8' },
     )
-    filename = 'historico.csv'
-    const url = URL.createObjectURL(blob),
-      a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.click()
-    URL.revokeObjectURL(url)
+    try {
+      await saveFile(blob, 'historico.csv')
+    } catch {
+      alert(t('Não foi possível exportar o histórico.', 'Could not export history.'))
+    }
   }
   const responsePDF = (a: (typeof data.assignments)[number], r: Answer) => {
     const doc = new jsPDF()
@@ -368,7 +361,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
           try {
             return [
               {
-                date: new Date(r.submittedAt).toLocaleDateString(lang),
+                date: formatLocalDate(r.submittedAt, lang),
                 score: score(a.instrument, r.answers).total,
               },
             ]
@@ -378,11 +371,15 @@ export default function Patient({ data, update, share, profile, receive, lang }:
         }),
     }))
   const gasDates = [
-    ...new Set(data.goals.flatMap((g) => g.evaluations.map((e) => e.timestamp.slice(0, 10)))),
+    ...new Set(
+      data.goals
+        .flatMap((g) => g.evaluations.map((e) => localDayFromTimestamp(e.timestamp)))
+        .filter(Boolean),
+    ),
   ].sort()
   const gasPoints = gasDates.map((date) => {
     const observations = data.goals.flatMap((g) => {
-      const e = g.evaluations.filter((v) => v.timestamp.slice(0, 10) <= date).at(-1)
+      const e = g.evaluations.filter((v) => localDayFromTimestamp(v.timestamp) <= date).at(-1)
       return e ? [{ level: e.level, weight: g.weight }] : []
     })
     return {
@@ -504,7 +501,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                               })
                             }
                           >
-                            {en ? emotionsEn[i] : name}
+                            {localizeEmotion(name, lang)}
                           </button>
                         ),
                     )}
@@ -513,7 +510,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               ))}
               {Object.keys(selected).map((n) => (
                 <label className="pt-field" key={n}>
-                  {n} · {selected[n]}
+                  {localizeEmotion(n, lang)} · {selected[n]}
                   <input
                     type="range"
                     min="0"
@@ -727,10 +724,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
             {step < current.instrument.items.length ? (
               <button
                 className="pt-primary"
-                disabled={
-                  answers[step] === undefined ||
-                  (current.instrument.items[step].type === 'multi' && !answers[step])
-                }
+                disabled={!hasAnswer(current.instrument.items[step], answers[step])}
                 onClick={() => setStep((s) => s + 1)}
               >
                 {t('Próximo', 'Next')}
@@ -739,12 +733,15 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               <button
                 className="pt-primary"
                 disabled={
-                  !!(current.groupId || current.respondentType === 'informant') &&
-                  !current.anonymous &&
-                  !participant.trim()
+                  current.instrument.items.some((item, i) => !hasAnswer(item, answers[i])) ||
+                  (!!(current.groupId || current.respondentType === 'informant') &&
+                    !current.anonymous &&
+                    !participant.trim())
                 }
                 onClick={() => {
                   try {
+                    if (current.instrument.items.some((item, i) => !hasAnswer(item, answers[i])))
+                      throw new Error('Incomplete answers')
                     score(current.instrument, answers)
                     const r = saveAnswer(current, answers, note, false)
                     if (r) setLastReturn(r)
@@ -835,9 +832,9 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               <h2>{t('Para responder agora', 'Ready to answer')}</h2>
               <button onClick={receive}>{t('Receber link', 'Receive link')}</button>
             </div>
-            {pending.filter((a) => !a.dueDate || Date.parse(a.dueDate) >= Date.now()).length ? (
+            {pending.filter((a) => !isOverdueDate(a.dueDate)).length ? (
               pending
-                .filter((a) => !a.dueDate || Date.parse(a.dueDate) >= Date.now())
+                .filter((a) => !isOverdueDate(a.dueDate))
                 .map((a) => (
                   <button className="pt-row" key={a.id} onClick={() => openForm(a)}>
                     {a.instrument.name}
@@ -851,7 +848,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
             )}
             <h3>{t('Atrasados', 'Overdue')}</h3>
             {pending
-              .filter((a) => a.dueDate && Date.parse(a.dueDate) < Date.now())
+              .filter((a) => isOverdueDate(a.dueDate))
               .map((a) => (
                 <button className="pt-row" key={a.id} onClick={() => openForm(a)}>
                   {a.instrument.name}
@@ -922,7 +919,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               <option value="">{t('Todas emoções', 'All emotions')}</option>
               {emotions.map((x, i) => (
                 <option key={x} value={x}>
-                  {en ? emotionsEn[i] : x}
+                  {localizeEmotion(x, lang)}
                 </option>
               ))}
             </select>
@@ -971,7 +968,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                 ),
             ).map(([n, c]) => (
               <span className="pt-badge" key={n}>
-                {en ? (emotionsEn[emotions.indexOf(n)] ?? n) : n} {c}
+                {localizeEmotion(n, lang)} {c}
               </span>
             ))}
           </p>
@@ -1010,7 +1007,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
                       e.kind === 'dbt' ? e.skillsUsed?.join(', ') : '',
                       e.outcome,
                       e.note,
-                      ...e.emotions.map((x) => x.name + ' ' + x.intensity),
+                      ...e.emotions.map((x) => localizeEmotion(x.name, lang) + ' ' + x.intensity),
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -1033,7 +1030,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
           />
           <div className="pt-actions">
             {(['pdf', 'csv', 'json'] as const).map((f) => (
-              <button key={f} onClick={() => exportHistory(f)}>
+              <button key={f} onClick={() => void exportHistory(f)}>
                 <Share2 size={14} /> {f.toUpperCase()}
               </button>
             ))}
@@ -1053,7 +1050,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               {a.instrument.name} ·{' '}
               {data.responses.some((r) => r.assignmentId === a.id && !r.isDraft)
                 ? t('Respondido', 'Completed')
-                : a.dueDate && Date.parse(a.dueDate) < Date.now()
+                : isOverdueDate(a.dueDate)
                   ? t('Atrasado', 'Overdue')
                   : t('Pendente', 'Pending')}
               <ChevronRight size={16} />
@@ -1091,7 +1088,7 @@ export default function Patient({ data, update, share, profile, receive, lang }:
               return a ? (
                 <div className="pt-row" key={r.id}>
                   <span>
-                    {a.instrument.name} · {new Date(r.submittedAt).toLocaleDateString(lang)}
+                    {a.instrument.name} · {formatLocalDate(r.submittedAt, lang)}
                     <small>{r.patientNote}</small>
                   </span>
                   <button
@@ -1155,9 +1152,9 @@ export default function Patient({ data, update, share, profile, receive, lang }:
             <ResponsiveContainer width="100%" height={180}>
               <LineChart data={gasPoints}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
+                <XAxis dataKey="date" tickFormatter={(v) => formatLocalDate(String(v), lang)} />
                 <YAxis />
-                <Tooltip />
+                <Tooltip labelFormatter={(v) => formatLocalDate(String(v), lang)} />
                 <Line dataKey="score" stroke="#147d73" />
               </LineChart>
             </ResponsiveContainer>

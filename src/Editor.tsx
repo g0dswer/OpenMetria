@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { type Instrument, type Item, validate } from './engine'
+import { saveFile } from './files'
 
 type Props = { onSave: (i: Instrument) => void; lang?: 'pt-BR' | 'en-US' }
 export default function Editor({ onSave, lang = 'pt-BR' }: Props) {
@@ -50,17 +51,18 @@ export default function Editor({ onSave, lang = 'pt-BR' }: Props) {
       return
     }
     onSave(draft)
-    setError(t('Instrumento salvo.', 'Instrument saved.'))
+    setError('')
   }
-  function download() {
-    const a = document.createElement('a')
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }),
-    )
-    a.href = url
-    a.download = draft.id + '.json'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  async function download() {
+    try {
+      await saveFile(
+        new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }),
+        draft.id + '.json',
+      )
+      setError('')
+    } catch {
+      setError(t('Não foi possível exportar o JSON.', 'Could not export the JSON.'))
+    }
   }
   async function load(file?: File) {
     if (!file) return
@@ -373,7 +375,7 @@ export default function Editor({ onSave, lang = 'pt-BR' }: Props) {
       <button type="button" onClick={save}>
         {t('Salvar', 'Save')}
       </button>
-      <button type="button" onClick={download}>
+      <button type="button" onClick={() => void download()}>
         {t('Exportar JSON', 'Export JSON')}
       </button>
       <label>

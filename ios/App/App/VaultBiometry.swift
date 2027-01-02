@@ -22,6 +22,8 @@ public class VaultBiometryPlugin: CAPPlugin, CAPBridgedPlugin {
     private let service = "org.humantrack.local.openmetria.vault-biometry"
     private let account = "vault"
     private let flag = "vaultBiometryEnabled"
+    private let enrollmentStateKey = "vaultBiometryEnrollmentState"
+    private let invalidatedCode = "biometric_set_changed"
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
@@ -36,11 +38,29 @@ public class VaultBiometryPlugin: CAPPlugin, CAPBridgedPlugin {
         return ctx
     }
 
+    private func clearInvalidatedBinding() {
+        _ = SecItemDelete(query as CFDictionary)
+        let defaults = UserDefaults.standard
+        defaults.set(false, forKey: flag)
+        defaults.removeObject(forKey: enrollmentStateKey)
+    }
+
     @objc func status(_ call: CAPPluginCall) {
         let ctx = context()
         var error: NSError?
         let available = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
-        call.resolve(["available": available, "enabled": UserDefaults.standard.bool(forKey: flag)])
+        let defaults = UserDefaults.standard
+        var enabled = defaults.bool(forKey: flag)
+        if enabled, let savedState = defaults.data(forKey: enrollmentStateKey) {
+            let changed = available && ctx.evaluatedPolicyDomainState.map { $0 != savedState } == true
+            let noBiometricsEnrolled = !available && error?.domain == LAError.errorDomain &&
+                error?.code == LAError.biometryNotEnrolled.rawValue
+            if changed || noBiometricsEnrolled {
+                clearInvalidatedBinding()
+                enabled = false
+            }
+        }
+        call.resolve(["available": available, "enabled": enabled])
     }
 
     @objc func enable(_ call: CAPPluginCall) {
@@ -81,6 +101,11 @@ public class VaultBiometryPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             UserDefaults.standard.set(true, forKey: self.flag)
+            if let state = ctx.evaluatedPolicyDomainState {
+                UserDefaults.standard.set(state, forKey: self.enrollmentStateKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: self.enrollmentStateKey)
+            }
             call.resolve()
         }
     }
@@ -107,7 +132,12 @@ public class VaultBiometryPlugin: CAPPlugin, CAPBridgedPlugin {
             ctx.invalidate()
             guard status == errSecSuccess, let data = result as? Data,
                   let secret = String(data: data, encoding: .utf8) else {
-                call.reject("Biometric unlock failed")
+                if status == errSecItemNotFound {
+                    self.clearInvalidatedBinding()
+                    call.reject("Biometric enrollment changed", self.invalidatedCode)
+                } else {
+                    call.reject("Biometric unlock failed")
+                }
                 return
             }
             call.resolve(["secret": secret])
@@ -121,6 +151,7 @@ public class VaultBiometryPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         UserDefaults.standard.set(false, forKey: flag)
+        UserDefaults.standard.removeObject(forKey: enrollmentStateKey)
         call.resolve()
     }
 }

@@ -1,6 +1,6 @@
 # OpenMetria para iOS · Política de privacidade
 
-1 de janeiro de 2027 · [English](#openmetria-for-ios--privacy-policy)
+2 de janeiro de 2027 · [English](#openmetria-for-ios--privacy-policy)
 
 ## O que fica no aparelho
 
@@ -9,6 +9,10 @@ O OpenMetria funciona sem conta. Os dados que você registra ou importa ficam no
 ## Senha e permissões
 
 Em Configurações, você pode definir uma senha para criptografar os registros dos dois modos. A proteção é opcional. Se ativar o desbloqueio biométrico, o iOS verifica sua identidade e controla o acesso à chave local. O OpenMetria não recebe imagens do rosto ou impressões digitais. A câmera serve para ler códigos QR no aparelho. É possível desativar a biometria no aplicativo e revogar o acesso à câmera nos Ajustes do iOS.
+
+## Atualizações
+
+Após o desbloqueio, o aplicativo consulta as versões públicas no GitHub ao abrir ou retomar o uso, com intervalo de seis horas entre consultas bem-sucedidas. O GitHub recebe dados de conexão como o IP, sem registros clínicos ou senha. Em Configurações, você pode desativar a consulta automática e verificar manualmente.
 
 ## Compartilhamento
 
@@ -26,11 +30,15 @@ Use o [suporte do OpenMetria](https://github.com/g0dswer/OpenMetria/issues) para
 
 # OpenMetria for iOS · Privacy policy
 
-January 1, 2027
+January 2, 2027
 
 ## Data on your device
 
 OpenMetria works without an account. Records you enter or import stay on your device. These may include names or aliases, questionnaire responses, scores, notes, mood entries, goals and contacts. The app uses them to show your history, draw charts and create reports you request. The OpenMetria team does not receive these records. The app includes no ads, tracking or usage analytics.
+
+## Updates
+
+After unlocking, the app checks public GitHub releases on launch or resume, with six hours between successful checks. GitHub receives connection information such as your IP address, without clinical records or passwords. In Settings you can disable automatic checks and check manually.
 
 ## Password and permissions
 

@@ -64,12 +64,16 @@ jobs:
       - name: Build unsigned simulator app
         run: xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 
+  ios-package:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/ios-archive.yml
+
   android-release:
+    env:
+      VITE_MOBILE_TAG: ${{ github.ref_name }}
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: verify
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -156,26 +160,44 @@ jobs:
             printf 'SHA-256 of %s:\n\n' "$apk"
             cat "$apk.sha256"
           } > apk-release-notes.txt
-          echo "APK_FILE=$apk" >> "$GITHUB_ENV"
-      - name: Attach verified APK and checksum to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          if gh release view "$TAG" --json body --jq .body > existing-notes.txt 2>/dev/null; then
-            python3 - <<'PY'
-          from pathlib import Path
-          existing = Path("existing-notes.txt").read_text()
-          marker = "<!-- android-apk-checksum -->"
-          existing = existing.split(marker, 1)[0].rstrip()
-          notes = Path("apk-release-notes.txt").read_text()
-          Path("apk-release-notes.txt").write_text(existing + "\n\n" + notes)
-          PY
-            gh release edit "$TAG" --notes-file apk-release-notes.txt
-          else
-            gh release create "$TAG" --prerelease --verify-tag --title "$TAG" --notes-file apk-release-notes.txt
-          fi
-          gh release upload "$TAG" "$APK_FILE" "$APK_FILE.sha256" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-package
+          path: |
+            openmetria-*.apk*
+            apk-release-notes.txt
+          if-no-files-found: error
+          retention-days: 3
       - name: Remove temporary keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
+
+  publish:
+    needs: [android-release, ios-package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-package'
+          merge-multiple: true
+      - name: Publish verified mobile packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c openmetria-*.apk.sha256 OpenMetria-*.ipa.sha256
+          printf '\nO IPA para iOS precisa ser assinado antes da instalação.\n\n' >> apk-release-notes.txt
+          cat OpenMetria-*.ipa.sha256 >> apk-release-notes.txt
+          if gh release view "$TAG" --json body --jq .body > existing-notes.txt 2>/dev/null; then
+            sed '/<!-- android-apk-checksum -->/,$d' existing-notes.txt > notes.txt
+            cat apk-release-notes.txt >> notes.txt
+            gh release edit "$TAG" --notes-file notes.txt
+            gh release upload "$TAG" openmetria-*.apk* OpenMetria-*.ipa* --clobber
+          else
+            flags=()
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" "${flags[@]}" --verify-tag --title "$TAG" --notes-file apk-release-notes.txt openmetria-*.apk* OpenMetria-*.ipa*
+          fi

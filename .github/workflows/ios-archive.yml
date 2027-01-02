@@ -3,6 +3,7 @@ on:
   push:
     branches: ['release/ios-*']
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -10,6 +11,8 @@ permissions:
 jobs:
   archive:
     runs-on: macos-26
+    env:
+      VITE_MOBILE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +32,7 @@ jobs:
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/OpenMetria.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO archive
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO archive
       - name: Check and package the unsigned archive for local signing
         working-directory: ${{ runner.temp }}
         run: |
@@ -38,10 +41,25 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           plutil -extract CFBundleIdentifier raw "$app/Info.plist"
           lipo "$app/App" -verify_arch arm64
+          mkdir -p Payload
+          ditto "$app" Payload/App.app
+          version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
+          build=$(plutil -extract CFBundleVersion raw "$app/Info.plist")
+          test "$build" = "$GITHUB_RUN_NUMBER"
+          ipa="OpenMetria-$version-$build-unsigned.ipa"
+          ditto -c -k --keepParent Payload "$ipa"
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa" > "$ipa.sha256"
           ditto -c -k --keepParent OpenMetria.xcarchive OpenMetria.xcarchive.zip
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-ios-${{ github.sha }}
           path: ${{ runner.temp }}/OpenMetria.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-package
+          path: ${{ runner.temp }}/OpenMetria-*-unsigned.ipa*
           if-no-files-found: error
           retention-days: 3

@@ -18,6 +18,7 @@ import { Users, Plus, Send, Download, Upload, AlertTriangle, Target, BarChart3 }
 import { catalog, score, type Instrument } from './engine'
 import Editor from './Editor'
 import { distribution, gasTScore, type GasLevel } from './gas'
+import { formatLocalDate, localDayFromTimestamp, localizeEmotion } from './localDates'
 import type { Props, Person, Goal, Assignment } from './types'
 import './clinical.css'
 
@@ -25,7 +26,7 @@ const quantitative = (i: Instrument) =>
   i.items.some((item) => item.type === 'choice' || item.type === 'slider')
 const uid = () => crypto.randomUUID()
 const now = () => new Date().toISOString()
-const date = (s: string) => new Date(s).toLocaleDateString()
+const date = (s: string, lang: Props['lang']) => formatLocalDate(s, lang)
 export default function Clinical({ data, update, share, receive, lang }: Props) {
   const en = lang === 'en-US'
   const t = (pt: string, eng: string) => (en ? eng : pt)
@@ -87,7 +88,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
   const goals = data.goals.filter((g) => g.patientId === selected)
   const risks = scored.flatMap((r) =>
     r.result.risks.map(
-      (x) => date(r.submittedAt) + ' · ' + r.assignment.instrument.name + ' · ' + x,
+      (x) => date(r.submittedAt, lang) + ' · ' + r.assignment.instrument.name + ' · ' + x,
     ),
   )
   const strong = entries.filter((e) => e.kind === 'rpd' && e.isStrongThought)
@@ -146,7 +147,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
         ? [
             r.assignment.instrument.name +
               ' · ' +
-              date(r.submittedAt) +
+              date(r.submittedAt, lang) +
               ' · ' +
               prior.result.severity +
               ' → ' +
@@ -163,15 +164,18 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       }, {}),
   )
     .sort((a, b) => b[1] - a[1])
-    .map(([name, count]) => ({ name, count }))
+    .map(([name, count]) => ({ name: localizeEmotion(name, lang), count }))
   const instrumentCharts = [...new Set(scored.map((r) => r.assignment.instrument.id))].map((id) => {
     const rows = scored.filter((r) => r.assignment.instrument.id === id)
     const points = Object.entries(
       rows.reduce<Record<string, Record<string, string | number>>>((acc, r) => {
-        const d = r.submittedAt.slice(0, 10)
+        const d = localDayFromTimestamp(r.submittedAt)
         acc[d] ??= { date: d }
-        acc[d][r.assignment.respondentType + (r.participant ? ' · ' + r.participant : '')] =
-          r.result.total
+        const respondent =
+          r.assignment.respondentType === 'patient'
+            ? t('Paciente', 'Patient')
+            : t('Informante', 'Informant')
+        acc[d][respondent + (r.participant ? ' · ' + r.participant : '')] = r.result.total
         return acc
       }, {}),
     ).map(([, v]) => v)
@@ -245,7 +249,8 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
   }
   const gasHistory = Object.entries(
     goals
-      .flatMap((g) => g.evaluations.map((e) => e.timestamp.slice(0, 10)))
+      .flatMap((g) => g.evaluations.map((e) => localDayFromTimestamp(e.timestamp)))
+      .filter(Boolean)
       .sort()
       .reduce<Record<string, boolean>>((a, d) => {
         a[d] = true
@@ -254,7 +259,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
   ).map(([d]) => {
     const obs = goals.flatMap((g) => {
       const ev = [...g.evaluations]
-        .filter((e) => e.timestamp.slice(0, 10) <= d)
+        .filter((e) => localDayFromTimestamp(e.timestamp) <= d)
         .sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0]
       return ev ? [{ level: ev.level as GasLevel, weight: g.weight }] : []
     })
@@ -266,7 +271,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
       isGroup
         ? t('Relatório de grupo anonimizado', 'Anonymous group report')
         : t('Relatório longitudinal', 'Longitudinal report'),
-      date(now()),
+      date(now(), lang),
       '',
     ]
     if (isGroup) {
@@ -290,7 +295,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
           .filter((r) => !omitScales.includes(r.assignment.instrument.id))
           .forEach((r) =>
             lines.push(
-              date(r.submittedAt) +
+              date(r.submittedAt, lang) +
                 ' ' +
                 r.assignment.instrument.name +
                 ' ' +
@@ -304,30 +309,36 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
           .filter((r) => !quantitative(r.assignment.instrument))
           .forEach((r) =>
             lines.push(
-              date(r.submittedAt) + ' ' + r.assignment.instrument.name,
+              date(r.submittedAt, lang) + ' ' + r.assignment.instrument.name,
               ...r.answers.map((v, i) => r.assignment.instrument.items[i].text + ' — ' + v),
             ),
           )
       if (include.mood)
         entries
           .filter((e) => e.kind === 'mood')
-          .forEach((e) => lines.push(date(e.timestamp) + ' Mood: ' + e.moodScore))
+          .forEach((e) => lines.push(date(e.timestamp, lang) + ' Mood: ' + e.moodScore))
       if (include.thoughts)
         entries
           .filter((e) => e.kind === 'rpd')
           .forEach((e) =>
             lines.push(
-              date(e.timestamp) + ' ' + (e.situation || '') + ' ' + (e.automaticThoughts || ''),
+              date(e.timestamp, lang) +
+                ' ' +
+                (e.situation || '') +
+                ' ' +
+                (e.automaticThoughts || ''),
             ),
           )
       if (include.goals)
-        gasHistory.forEach((g) => lines.push(g.date + ' · GAS T-score ' + g.t.toFixed(2)))
+        gasHistory.forEach((g) =>
+          lines.push(date(g.date, lang) + ' · GAS T-score ' + g.t.toFixed(2)),
+        )
       if (include.goals)
         goals.forEach((g) =>
           lines.push(
             g.title +
               ' · ' +
-              g.evaluations.map((v) => date(v.timestamp) + ': ' + v.level).join(', '),
+              g.evaluations.map((v) => date(v.timestamp, lang) + ': ' + v.level).join(', '),
           ),
         )
     }
@@ -685,7 +696,9 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                         ...regressions,
                         ...strong.map(
                           (e) =>
-                            date(e.timestamp) + ' · ' + t('Pensamento forte', 'Strong thought'),
+                            date(e.timestamp, lang) +
+                            ' · ' +
+                            t('Pensamento forte', 'Strong thought'),
                         ),
                       ].map((r, i) => (
                         <p key={i}>{r}</p>
@@ -698,9 +711,9 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                       <ResponsiveContainer width="100%" height={200}>
                         <LineChart data={points}>
                           <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="date" />
+                          <XAxis dataKey="date" tickFormatter={(v) => date(String(v), lang)} />
                           <YAxis />
-                          <Tooltip />
+                          <Tooltip labelFormatter={(v) => date(String(v), lang)} />
                           <Legend />
                           {(i.cutoffs ?? []).map(
                             (c, n, arr) =>
@@ -742,7 +755,8 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                       <option value="">—</option>
                       {scored.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {date(r.submittedAt)} · {r.assignment.instrument.name} · {r.result.total}
+                          {date(r.submittedAt, lang)} · {r.assignment.instrument.name} ·{' '}
+                          {r.result.total}
                         </option>
                       ))}
                     </select>
@@ -767,11 +781,14 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                         data={entries
                           .filter((e) => e.kind === 'mood')
                           .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
-                          .map((e) => ({ date: e.timestamp.slice(0, 10), mood: e.moodScore }))}
+                          .map((e) => ({
+                            date: localDayFromTimestamp(e.timestamp),
+                            mood: e.moodScore,
+                          }))}
                       >
-                        <XAxis dataKey="date" />
+                        <XAxis dataKey="date" tickFormatter={(v) => date(String(v), lang)} />
                         <YAxis />
-                        <Tooltip />
+                        <Tooltip labelFormatter={(v) => date(String(v), lang)} />
                         <Line dataKey="mood" stroke="#087f78" />
                       </LineChart>
                     </ResponsiveContainer>
@@ -815,7 +832,9 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                           e.actions,
                           e.alternativeThought,
                           e.cognitiveDistortions?.join(', '),
-                          e.emotions.map((v) => v.name + ' ' + v.intensity).join(', '),
+                          e.emotions
+                            .map((v) => localizeEmotion(v.name, lang) + ' ' + v.intensity)
+                            .join(', '),
                           e.trigger,
                           e.skillsUsed?.join(', '),
                           e.outcome,
@@ -861,7 +880,7 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                     .map((e) => (
                       <details key={e.id}>
                         <summary>
-                          {date(e.at)} · {e.label}
+                          {date(e.at, lang)} · {e.label}
                         </summary>
                         {e.body.filter(Boolean).map((x, i) => (
                           <p key={i}>{x}</p>
@@ -936,9 +955,9 @@ export default function Clinical({ data, update, share, receive, lang }: Props) 
                   {gasHistory.length > 0 && (
                     <ResponsiveContainer width="100%" height={180}>
                       <LineChart data={gasHistory}>
-                        <XAxis dataKey="date" />
+                        <XAxis dataKey="date" tickFormatter={(v) => date(String(v), lang)} />
                         <YAxis />
-                        <Tooltip />
+                        <Tooltip labelFormatter={(v) => date(String(v), lang)} />
                         <Line dataKey="t" stroke="#087f78" />
                       </LineChart>
                     </ResponsiveContainer>

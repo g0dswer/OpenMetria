@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import Patient from '../src/Patient'
+import Patient, { hasAnswer } from '../src/Patient'
+import type { Item } from '../src/engine'
 import type { Data } from '../src/types'
 
 const empty: Data = {
@@ -52,5 +53,20 @@ describe('Patient home', () => {
     )
     for (const label of ['Today', 'History', 'Instruments', 'Goals', 'Profile'])
       expect(html).toContain(label)
+  })
+})
+
+describe('instrument answer validation', () => {
+  const text: Item = { text: 'Explique', type: 'text' }
+
+  it('rejects empty or whitespace-only text responses but accepts text', () => {
+    expect(hasAnswer(text, '')).toBe(false)
+    expect(hasAnswer(text, ' \n\t ')).toBe(false)
+    expect(hasAnswer(text, 'Resposta curta')).toBe(true)
+  })
+
+  it('keeps zero-valued choice and slider responses valid', () => {
+    expect(hasAnswer({ text: 'Escolha', type: 'choice', options: ['0', '1'] }, 0)).toBe(true)
+    expect(hasAnswer({ text: 'Escala', type: 'slider', max: 5 }, 0)).toBe(true)
   })
 })

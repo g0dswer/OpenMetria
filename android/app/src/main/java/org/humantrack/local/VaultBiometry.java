@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import androidx.biometric.BiometricManager;
@@ -24,6 +25,7 @@ import javax.crypto.spec.GCMParameterSpec;
 public class VaultBiometry extends Plugin {
     private static final String ALIAS = "OpenMetria.vault.biometry";
     private static final int STRONG = BiometricManager.Authenticators.BIOMETRIC_STRONG;
+    private static final String INVALIDATED = "biometric_set_changed";
     private boolean active;
 
     private SharedPreferences prefs() {
@@ -40,11 +42,39 @@ public class VaultBiometry extends Plugin {
         return BiometricManager.from(getContext()).canAuthenticate(STRONG) == BiometricManager.BIOMETRIC_SUCCESS;
     }
 
+    private void clearInvalidatedBinding() {
+        try { store().deleteEntry(ALIAS); } catch (Exception ignored) {}
+        prefs().edit().clear().commit();
+    }
+
+    private boolean enabled() {
+        if (!prefs().contains("wrapped")) return false;
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            byte[] iv = Base64.decode(prefs().getString("iv", ""), Base64.NO_WRAP);
+            cipher.init(Cipher.DECRYPT_MODE, store().getKey(ALIAS, null), new GCMParameterSpec(128, iv));
+            return true;
+        } catch (KeyPermanentlyInvalidatedException e) {
+            clearInvalidatedBinding();
+            return false;
+        } catch (Exception e) {
+            // Keep a configured binding intact for temporary or unrelated errors.
+            return true;
+        }
+    }
+
+    private boolean isInvalidated(Exception error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof KeyPermanentlyInvalidatedException) return true;
+        }
+        return false;
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         JSObject result = new JSObject();
         result.put("available", available());
-        result.put("enabled", prefs().contains("wrapped"));
+        result.put("enabled", enabled());
         call.resolve(result);
     }
 
@@ -113,7 +143,14 @@ public class VaultBiometry extends Plugin {
                                     out.put("secret", new String(authenticated.doFinal(wrapped), StandardCharsets.UTF_8));
                                     call.resolve(out);
                                 }
-                            } catch (Exception e) { call.reject("Authentication failed"); }
+                            } catch (Exception e) {
+                                if (isInvalidated(e)) {
+                                    clearInvalidatedBinding();
+                                    call.reject("Biometric enrollment changed", INVALIDATED);
+                                } else {
+                                    call.reject("Authentication failed");
+                                }
+                            }
                             finally { active = false; }
                         }
                     });
@@ -124,7 +161,12 @@ public class VaultBiometry extends Plugin {
                 prompt.authenticate(info, new BiometricPrompt.CryptoObject(cipher));
             } catch (Exception e) {
                 active = false;
-                call.reject("Biometrics unavailable");
+                if (!enroll && isInvalidated(e)) {
+                    clearInvalidatedBinding();
+                    call.reject("Biometric enrollment changed", INVALIDATED);
+                } else {
+                    call.reject("Biometrics unavailable");
+                }
             }
         });
     }
